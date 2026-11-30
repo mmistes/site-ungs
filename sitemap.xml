@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ungs74.ru/</loc><priority>1.0</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://ungs74.ru/price.html</loc><priority>0.9</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs74.ru/prokladki-p.html</loc><priority>0.9</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs74.ru/prokladki-pf.html</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs74.ru/prokladki-bx.html</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs74.ru/custom.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs74.ru/order.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs74.ru/contacts.html</loc><priority>0.6</priority><changefreq>yearly</changefreq></url>
+</urlset>

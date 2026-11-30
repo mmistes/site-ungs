@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор и заказ прокладок ГОСТ 28919-91 — расчёт с НДС 22% | УНГС</title>
+<meta name="description" content="Рассчитайте стоимость прокладок по ГОСТ 28919-91: цена за штуку, сумма, НДС 22%, доставка по России и ближнему зарубежью. Заявка на ungs74@mail.ru.">
+<link rel="canonical" href="https://ungs74.ru/order.html">
+<link rel="stylesheet" href="assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 72 72"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="Rubik,Arial" font-weight="600" font-size="25" fill="#fff">УНГС</text></svg><span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span></a>
+    <nav class="nav"><a href="price.html">Прайс-лист</a><a href="prokladki-p.html">Тип П</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ</a><a href="custom.html">По чертежам</a><a href="contacts.html">Контакты</a></nav>
+    <div class="hdr__act"><a class="hdr__tel" href="tel:+79048195171">+7 904 819-51-71</a><a class="btn btn--amber btn--sm" href="order.html">Заказ</a><button class="burger" id="burger" aria-label="Меню"><span></span></button></div>
+  </div>
+  <div class="mnav" id="mnav"><a href="price.html">Прайс-лист</a><a href="prokladki-p.html">Прокладки П</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ</a><a href="custom.html">По чертежам</a><a href="order.html">Заказ</a><a href="contacts.html">Контакты</a></div>
+</header>
+
+<section class="sec sec--white" style="padding-bottom:26px">
+  <div class="wrap">
+    <nav class="note" style="margin-bottom:14px"><a href="index.html">Главная</a> / Заказ</nav>
+    <h1 class="h1" style="font-size:clamp(24px,3.4vw,36px)">Расчёт стоимости и заказ</h1>
+    <p class="lead" style="margin-top:10px">Цены — из прайс-листа, с НДС 22%. Доставка считается ориентировочно по тарифам транспортных компаний.</p>
+  </div>
+</section>
+
+<section class="sec sec--paper sec--bt" style="padding-top:32px">
+  <div class="wrap calc">
+    <div class="card card--pad">
+      <h2 class="h3">Калькулятор</h2>
+      <div style="margin-top:14px">
+        <label style="display:block"><span class="label">Обозначение</span><select class="field" id="cSize"></select></label>
+      </div>
+      <div class="grid grid--2" style="margin-top:12px;gap:12px">
+        <label><span class="label">Количество, шт.</span><input class="field" id="cQty" type="number" min="1" value="20"></label>
+        <label><span class="label">Получение</span>
+          <select class="field" id="cMode">
+            <option value="pickup">Самовывоз, Челябинск</option>
+            <option value="tk">Транспортная компания</option>
+          </select></label>
+      </div>
+      <label style="display:block;margin-top:12px" id="zoneWrap"><span class="label">Направление</span><select class="field" id="czone"></select></label>
+      <p class="note" style="margin-top:12px">Исполнение У2 (сталь 20) — цена по прайсу. К1 и К3 — стоимость по запросу.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn--dark" id="cToOrder" type="button">Перенести в заявку</button>
+        <button class="btn btn--line" data-dl="xls" type="button">Прайс XLS</button>
+      </div>
+    </div>
+
+    <div class="out">
+      <div class="eyebrow" style="margin-bottom:12px">Предварительный расчёт</div>
+      <div class="out__row"><span>Цена за штуку с НДС</span><span id="oUnit">—</span></div>
+      <div class="out__row"><span>Количество</span><span id="oQty">—</span></div>
+      <div class="out__row"><span>Сумма с НДС</span><span id="oGoods">—</span></div>
+      <div class="out__row"><span>в том числе НДС 22%</span><span id="oVat">—</span></div>
+      <div class="out__row"><span>Доставка (ориентировочно)</span><span id="oShip">—</span></div>
+      <div class="out__row"><span>Срок</span><span id="oDays">—</span></div>
+      <div class="out__total" id="oTotal">—</div>
+      <p class="note" style="color:#6C7A80;margin-top:14px">Расчёт предварительный и не является публичной офертой. Точную стоимость подтверждает менеджер в КП.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--white sec--bt" id="form">
+  <div class="wrap grid grid--2" style="gap:28px;align-items:start">
+    <div>
+      <h2>Заявка</h2>
+      <p class="muted" style="margin-top:8px;font-size:14.5px">Заполните форму — откроется письмо на ungs74@mail.ru с готовым текстом заказа. Если почтовая программа не открылась, скопируйте текст и отправьте вручную.</p>
+      <div class="card" style="margin-top:16px;padding:16px">
+        <div class="note">Оплата и документы</div>
+        <ul style="margin-top:6px;font-size:14px;color:#39454C">
+          <li>— цены с НДС 22%</li>
+          <li>— договор с юрлицами и ИП, счёт на оплату</li>
+          <li>— УПД и паспорт качества на партию</li>
+          <li>— условия расчётов согласовываем по заказу</li>
+        </ul>
+      </div>
+    </div>
+    <form class="card card--pad" id="orderForm" data-mail>
+      <div class="grid grid--2" style="gap:12px">
+        <label><span class="label">Организация или ФИО *</span><input class="field" name="name" required></label>
+        <label><span class="label">ИНН</span><input class="field" name="inn"></label>
+        <label><span class="label">E-mail *</span><input class="field" name="email" type="email" required></label>
+        <label><span class="label">Телефон</span><input class="field" name="phone" type="tel"></label>
+        <label><span class="label">Город</span><input class="field" name="city"></label>
+        <label><span class="label">Обозначение</span><select class="field" name="product" id="fProduct"></select></label>
+      </div>
+      <label style="display:block;margin-top:12px"><span class="label">Количество, исполнение, комментарий</span>
+        <textarea class="field" name="message" rows="3"></textarea></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;color:#5C6B73">
+        <input type="checkbox" required style="margin-top:3px"><span>Согласен на обработку данных для ответа на заказ.</span></label>
+      <button class="btn btn--dark" style="margin-top:12px" type="submit">Отправить заказ</button>
+      <div class="form-out"></div>
+    </form>
+  </div>
+</section>
+
+<footer class="ftr">
+  <div class="wrap ftr__top">
+    <div><div class="logo" style="color:#fff"><svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="Rubik,Arial" font-weight="600" font-size="25" fill="#fff">УНГС</text></svg><span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span></div>
+      <div style="margin-top:12px;line-height:1.7">ООО «Уралнефтегазсервис»<br>ИНН 7449106887 · КПП 744901001<br>454046, Челябинск, ул. Барбюса, 269, 1а</div></div>
+    <div class="ftr__cols">
+      <div><h4>Разделы</h4><a href="price.html">Прайс-лист</a><a href="custom.html">По чертежам</a><a href="order.html">Заказ</a></div>
+      <div><h4>Продукция</h4><a href="prokladki-p.html">П23–П74</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ</a></div>
+      <div><h4>Связь</h4><a href="tel:+79048195171">+7 904 819-51-71</a><a href="mailto:ungs74@mail.ru">ungs74@mail.ru</a></div>
+    </div>
+  </div>
+  <div class="wrap ftr__bot"><span>© 2012–2026 ООО «Уралнефтегазсервис» (УНГС)</span><span>Цены с НДС 22%. Не является публичной офертой.</span></div>
+</footer>
+<div id="toast"></div>
+<script src="assets/site.js"></script>
+<script>
+  // селект «Обозначение» в форме заявки
+  (function(){
+    var f=document.getElementById('fProduct'), c=document.getElementById('cSize');
+    if(f&&c){f.innerHTML=c.innerHTML.replace(/optgroup/g,'optgroup');}
+  })();
+</script>
+</body>
+</html>

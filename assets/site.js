@@ -1,0 +1,183 @@
+(function(){
+  'use strict';
+  var EMAIL='ungs74@mail.ru';
+
+  /* цены: держать в синхроне с таблицами на страницах */
+  var PRICES={
+    'П23':412,'П24':412,'П31':412,'П35':412,'П37':412,'П39':412,'П45':412,'П46':412,
+    'П50':412,'П53':412,'П54':412,'П57':412,
+    'П34':null,'П26':null,'П27':null,'П49':null,'П65':null,'П66':null,'П73':null,'П74':null,
+    'Пф1':450,'К2':450,'К3':450
+  };
+  var STOCK={'П23':1,'П24':1,'П31':1,'П35':1,'П37':1,'П39':1,'П45':1,'П46':1,'П50':1,'П53':1,'П54':1,'П57':1,'Пф1':1};
+  var ALL=['П23','П24','П26','П27','П31','П35','П37','П39','П45','П46','П49','П50','П53','П54','П57','П65','П66','П73','П74','Пф1','Пф2','Пф3','Пф4','К2','К3'];
+  var BX=['БХ152','БХ153','БХ154','БХ155','БХ156','БХ157','БХ158','БХ159','БХ160','БХ162','БХ163','БХ164','БХ165','БХ166','БХ167','БХ168'];
+  var ZONES=[['Челябинск, самовывоз со склада',0,0,1],['Челябинская область',900,1,2],
+    ['Екатеринбург, Тюмень, Курган, Магнитогорск',1200,2,3],['Москва, Санкт-Петербург',1800,2,4],
+    ['Другие регионы России',2400,3,7],['Беларусь, Казахстан',3900,4,8],
+    ['Армения, Азербайджан, Грузия, Молдова, Узбекистан',4900,6,12]];
+  var VAT=0.22;
+
+  function $(s,r){return (r||document).querySelector(s)}
+  function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+  function money(n){return Math.round(n).toLocaleString('ru-RU')+' ₽'}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+  /* toast */
+  var toast=$('#toast'),tt;
+  function say(m){ if(!toast)return; toast.textContent=m; toast.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('show')},2400); }
+
+  /* menu */
+  var burger=$('#burger'),mnav=$('#mnav');
+  if(burger&&mnav){burger.addEventListener('click',function(){mnav.classList.toggle('open')});}
+
+  /* ---------- прайс: фильтр/поиск ---------- */
+  var tbl=$('#priceBody');
+  if(tbl){
+    var rows=$$('tr',tbl), q=$('#priceSearch'), segs=$$('.seg button');
+    function apply(){
+      var term=(q&&q.value||'').toLowerCase().trim(), mode='all';
+      segs.forEach(function(b){if(b.getAttribute('aria-pressed')==='true')mode=b.dataset.f});
+      rows.forEach(function(tr){
+        var t=tr.dataset.code.toLowerCase(), st=tr.dataset.stock==='1';
+        var okT=!term||t.indexOf(term)>-1;
+        var okM=mode==='all'||(mode==='in'&&st)||(mode==='order'&&!st);
+        tr.classList.toggle('hide',!(okT&&okM));
+      });
+    }
+    if(q)q.addEventListener('input',apply);
+    segs.forEach(function(b){b.addEventListener('click',function(){
+      segs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))}); apply();
+    })});
+  }
+
+  /* ---------- табы превью на главной ---------- */
+  var pv=$('#pv');
+  if(pv){
+    var tabs=$$('.seg button',pv), panes=$$('.pane',pv);
+    tabs.forEach(function(b,i){b.setAttribute('aria-pressed',String(i===0));
+      b.addEventListener('click',function(){
+        tabs.forEach(function(x,j){x.setAttribute('aria-pressed',String(x===b)); panes[j].hidden=x!==b;});
+      });
+    });
+  }
+
+  /* ---------- калькулятор ---------- */
+  var sel=$('#cSize');
+  function sizeList(){return ALL.concat(BX)}
+  if(sel){
+    var inStock=ALL.filter(function(c){return STOCK[c]}).filter(function(c){return PRICES[c]});
+    var order=ALL.filter(function(c){return PRICES[c]&&!STOCK[c]});
+    var req=ALL.filter(function(c){return PRICES[c]===null});
+    function opts(list){return list.map(function(c){return '<option value="'+c+'">'+c+(PRICES[c]?' — '+PRICES[c]+' ₽':' — по запросу')+'</option>'}).join('')}
+    sel.innerHTML='<optgroup label="В наличии">'+opts(inStock)+'</optgroup>'+
+      '<optgroup label="Под заказ">'+opts(order)+'</optgroup>'+
+      '<optgroup label="Цена по запросу">'+opts(req)+'</optgroup>'+
+      '<optgroup label="Тип БХ — по запросу">'+opts(BX)+'</optgroup>';
+    var zn=$('#czone');
+    if(zn) zn.innerHTML=ZONES.map(function(z,i){return '<option value="'+i+'">'+z[0]+'</option>'}).join('');
+
+    var qUrl=new URLSearchParams(location.search).get('size');
+    if(qUrl&&sizeList().indexOf(qUrl)>-1) sel.value=qUrl;
+  }
+
+  function calc(){
+    var out={unit:$('#oUnit'),qty:$('#oQty'),goods:$('#oGoods'),vat:$('#oVat'),ship:$('#oShip'),days:$('#oDays'),total:$('#oTotal')};
+    if(!out.total) return;
+    var code=sel.value, price=PRICES[code]!==undefined?PRICES[code]:null;
+    var qty=Math.max(1,parseInt($('#cQty').value,10)||1);
+    var mode=$('#cMode').value, zi=parseInt($('#czone').value,10)||0, z=ZONES[zi];
+    $('#zoneWrap').style.display=(mode==='tk')?'':'none';
+    out.qty.textContent=qty+' шт.';
+    var ship=(mode==='tk')?z[1]:0, d1,d2, inStockFlag=!!STOCK[code];
+    if(mode==='pickup'){d1=inStockFlag?1:5;d2=inStockFlag?2:12;} else {d1=z[2];d2=z[3]; if(!inStockFlag){d1+=4;d2+=8;}}
+    out.ship.textContent=ship?money(ship):'бесплатно';
+    out.days.textContent=d1+'–'+d2+' дн.'+(inStockFlag?'':' (под заказ)');
+    if(!price){
+      out.unit.textContent='по запросу'; out.goods.textContent='—'; out.vat.textContent='—'; out.total.textContent='по запросу';
+      return;
+    }
+    var goods=price*qty, vat=goods*VAT/(1+VAT);
+    out.unit.textContent=money(price); out.goods.textContent=money(goods);
+    out.vat.textContent=money(vat); out.total.textContent=money(goods+ship);
+  }
+  if(sel){
+    ['cSize','cQty','cMode','czone'].forEach(function(id){var e=document.getElementById(id); if(e){e.addEventListener('input',calc);e.addEventListener('change',calc)}});
+    calc();
+    var toOrder=$('#cToOrder');
+    if(toOrder) toOrder.addEventListener('click',function(){
+      var f=$('#orderForm'); if(!f) return;
+      var code=sel.value;
+      if(f.product){for(var i=0;i<f.product.options.length;i++){if(f.product.options[i].value===code){f.product.selectedIndex=i;break}}}
+      var q=Math.max(1,parseInt($('#cQty').value,10)||1);
+      f.message.value='Обозначение: '+code+' · количество: '+q+' шт. · сумма: '+$('#oGoods').textContent+' (в т.ч. НДС 22%: '+$('#oVat').textContent+')\nДоставка: '+$('#oShip').textContent+' · итого: '+$('#oTotal').textContent;
+      f.scrollIntoView({behavior:'smooth',block:'start'});
+      say('Расчёт перенесён в заявку');
+    });
+  }
+
+  /* ---------- формы ---------- */
+  function mailto(subject,body){return 'mailto:'+EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}
+  $$('form[data-mail]').forEach(function(form){
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var f=form.elements, name=(f.name&&f.name.value||'').trim(), email=(f.email&&f.email.value||'').trim();
+      if(!name||!email){say('Укажите имя и e-mail');(!name?f.name:f.email).focus();return}
+      var L=['Заявка с сайта УНГС','---'];
+      if(f.inn&&f.inn.value)L.push('ИНН: '+f.inn.value.trim());
+      L.push('Организация / ФИО: '+name,'E-mail: '+email);
+      if(f.phone&&f.phone.value)L.push('Телефон: '+f.phone.value.trim());
+      if(f.city&&f.city.value)L.push('Город: '+f.city.value.trim());
+      if(f.product)L.push('Обозначение: '+f.product.value);
+      if(f.message&&f.message.value.trim())L.push('','Комментарий: '+f.message.value.trim());
+      L.push('','Дата: '+new Date().toLocaleString('ru-RU'));
+      var body=L.join('\n'), subj='Заявка с сайта УНГС — '+(f.product?f.product.value:'');
+      var out=form.parentNode.querySelector('.form-out');
+      if(out){
+        out.classList.add('show');
+        out.innerHTML='<div class="mono" style="font-size:11px;color:#5C6B73;margin-bottom:6px">ПИСЬМО СФОРМИРОВАНО</div><pre>'+esc(body)+'</pre>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn--dark btn--sm" href="'+mailto(subj,body)+'">Открыть почту</a>'+
+          '<button type="button" class="btn btn--line btn--sm" data-copy>Скопировать</button></div>'+
+          '<div class="note" style="margin-top:8px">Если почтовая программа не открылась — скопируйте текст и отправьте на '+EMAIL+'</div>';
+        out.querySelector('[data-copy]').addEventListener('click',function(){
+          if(navigator.clipboard)navigator.clipboard.writeText(body).then(function(){say('Скопировано')});
+        });
+        out.scrollIntoView({behavior:'smooth',block:'nearest'});
+      }
+      location.href=mailto(subj,body);
+    });
+  });
+
+  /* ---------- выгрузки ---------- */
+  function rows(){
+    return ALL.concat(BX).map(function(c){
+      var p=PRICES[c];
+      return [c, p?p:'по запросу', STOCK[c]?'в наличии':'под заказ'];
+    });
+  }
+  function save(content,name,mime){
+    var b=new Blob(['\ufeff'+content],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},1500); say('Файл сформирован');
+  }
+  $$('[data-dl]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.preventDefault();
+      var kind=btn.dataset.dl, y=new Date().getFullYear();
+      if(kind==='csv'){
+        var L=['"ООО «Уралнефтегазсервис» (УНГС) — прайс-лист '+y+'"','"ГОСТ 28919-91; цены с НДС 22%; тел. +7 904 819-51-71; '+EMAIL+'"','','"Обозначение";"Цена с НДС, руб.";"Наличие"'];
+        rows().forEach(function(r){L.push('"'+r[0]+'";"'+r[1]+'";"'+r[2]+'"')});
+        save(L.join('\r\n'),'УНГС_прайс-лист_'+y+'.csv','text/csv;charset=utf-8');
+      } else {
+        var t=rows().map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'}).join('');
+        save('<html><head><meta charset="utf-8"><style>td,th{border:1px solid #999;font-family:Arial;font-size:11pt;padding:5px 7px}th{background:#0E1216;color:#fff;text-align:left}</style></head><body>'+
+          '<h2>ООО «Уралнефтегазсервис» (УНГС) — прайс-лист '+y+'</h2>'+
+          '<p>ГОСТ 28919-91. Все цены с НДС 22%. Исполнение У2 (сталь 20); К1 и К3 — по запросу.<br>'+
+          'Тел. +7 904 819-51-71 · '+EMAIL+' · Челябинск, ул. Барбюса, 269, 1а</p>'+
+          '<table><tr><th>Обозначение</th><th>Цена с НДС, ₽</th><th>Наличие</th></tr>'+t+'</table>'+
+          '<p>Объём партии и условия доставки согласовываются по заказу. Сформировано: '+new Date().toLocaleDateString('ru-RU')+'</p></body></html>',
+          'УНГС_прайс-лист_'+y+'.xls','application/vnd.ms-excel;charset=utf-8');
+      }
+    });
+  });
+})();
