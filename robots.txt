@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /*?size=
 Clean-param: size&utm_source&utm_medium&utm_campaign&yclid&gclid /
+
 Sitemap: https://ungs74.ru/sitemap.xml
-Host: https://ungs74.ru

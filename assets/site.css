@@ -1,4 +1,4 @@
-/* УНГС site · v2.2 · 2026-12-02 · единый каркас, без сдвигов, шапка-стекло · assets/site.css */
+/* УНГС site · v2.3 · 2026-12-02 · шапка без переносов, метрические двойники шрифтов · assets/site.css */
 /* Локальные шрифты: Google отдаёт вариативные файлы, поэтому один файл на подмножество. */
 @font-face{font-family:Rubik;font-style:normal;font-weight:400 700;font-display:swap;
   src:url(fonts/rubik-cyrillic.woff2) format('woff2');

@@ -1,0 +1,89 @@
+<!--PAGE {"slug": "order.html", "path": "/order.html", "title": "Калькулятор и заказ прокладок ГОСТ 28919-91 — расчёт с НДС 22% | УНГС", "description": "Рассчитайте стоимость прокладок по ГОСТ 28919-91: цена за штуку, сумма, НДС 22%, доставка по России и ближнему зарубежью. Заявка на ungs74@mail.ru.", "prefetch": ["price.html", "order.html"], "sitemap": {"priority": "0.7", "changefreq": "monthly"}, "order": 7} -->
+<section class="pagehead">
+  <div class="hero__bg"></div>
+  <div class="wrap pagehead__in">
+    <nav class="note crumb"><a href="index.html">Главная</a> / Заказ</nav>
+    <h1>Расчёт стоимости и заказ</h1>
+    <p class="lead">Цены — из прайс-листа, с НДС 22%. Доставка считается ориентировочно по тарифам транспортных компаний.</p>
+  </div>
+</section>
+
+<section class="sec sec--paper sec--bt" style="padding-top:32px">
+  <div class="wrap calc">
+    <div class="card card--pad">
+      <h2 class="h3">Калькулятор</h2>
+      <div style="margin-top:14px">
+        <label style="display:block"><span class="label">Обозначение</span><select class="field" id="cSize"></select></label>
+      </div>
+      <div class="grid grid--2" style="margin-top:12px;gap:12px">
+        <label><span class="label">Количество, шт.</span><input class="field" id="cQty" type="number" min="1" value="20"></label>
+        <label><span class="label">Получение</span>
+          <select class="field" id="cMode">
+            <option value="pickup">Самовывоз, Челябинск</option>
+            <option value="tk">Транспортная компания</option>
+          </select></label>
+      </div>
+      <label style="display:block;margin-top:12px" id="zoneWrap"><span class="label">Направление</span><select class="field" id="czone"></select></label>
+      <p class="note" style="margin-top:12px">Исполнение У2 (сталь 20) — цена по прайсу. К1 и К3 — стоимость по запросу.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn--dark" id="cToOrder" type="button">Перенести в заявку</button>
+        <button class="btn btn--line" data-dl="xls" type="button">Прайс XLS</button>
+      </div>
+    </div>
+
+    <div class="out">
+      <div class="eyebrow" style="margin-bottom:12px">Предварительный расчёт</div>
+      <div class="out__row"><span>Цена за штуку с НДС</span><span id="oUnit">—</span></div>
+      <div class="out__row"><span>Количество</span><span id="oQty">—</span></div>
+      <div class="out__row"><span>Сумма с НДС</span><span id="oGoods">—</span></div>
+      <div class="out__row"><span>в том числе НДС 22%</span><span id="oVat">—</span></div>
+      <div class="out__row"><span>Доставка (ориентировочно)</span><span id="oShip">—</span></div>
+      <div class="out__row"><span>Срок</span><span id="oDays">—</span></div>
+      <div class="out__total" id="oTotal">—</div>
+      <p class="note" style="color:#6C7A80;margin-top:14px">Расчёт предварительный и не является публичной офертой. Точную стоимость подтверждает менеджер в КП.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--white sec--bt" id="form">
+  <div class="wrap grid grid--2" style="gap:28px;align-items:start">
+    <div>
+      <h2>Заявка</h2>
+      <p class="muted" style="margin-top:8px;font-size:14.5px">Заполните форму — откроется письмо на ungs74@mail.ru с готовым текстом заказа. Если почтовая программа не открылась, скопируйте текст и отправьте вручную.</p>
+      <div class="card" style="margin-top:16px;padding:16px">
+        <div class="note">Оплата и документы</div>
+        <ul style="margin-top:6px;font-size:14px;color:#39454C">
+          <li>— цены с НДС 22%</li>
+          <li>— договор с юрлицами и ИП, счёт на оплату</li>
+          <li>— УПД и паспорт качества на партию</li>
+          <li>— условия расчётов согласовываем по заказу</li>
+        </ul>
+      </div>
+    </div>
+    <form class="card card--pad" id="orderForm" data-mail>
+      <div class="grid grid--2" style="gap:12px">
+        <label><span class="label">Организация или ФИО *</span><input class="field" name="name" required></label>
+        <label><span class="label">ИНН</span><input class="field" name="inn"></label>
+        <label><span class="label">E-mail *</span><input class="field" name="email" type="email" required></label>
+        <label><span class="label">Телефон</span><input class="field" name="phone" type="tel"></label>
+        <label><span class="label">Город</span><input class="field" name="city"></label>
+        <label><span class="label">Обозначение</span><select class="field" name="product" id="fProduct"></select></label>
+      </div>
+      <label style="display:block;margin-top:12px"><span class="label">Количество, исполнение, комментарий</span>
+        <textarea class="field" name="message" rows="3"></textarea></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;color:#5C6B73">
+        <input type="checkbox" required style="margin-top:3px"><span>Согласен на обработку данных для ответа на заказ.</span></label>
+      <button class="btn btn--dark" style="margin-top:12px" type="submit">Отправить заказ</button>
+      <div class="form-out"></div>
+    </form>
+  </div>
+</section>
+
+<!--SCRIPT-->
+<script>
+  // селект «Обозначение» в форме заявки
+  (function(){
+    var f=document.getElementById('fProduct'), c=document.getElementById('cSize');
+    if(f&&c){f.innerHTML=c.innerHTML.replace(/optgroup/g,'optgroup');}
+  })();
+</script>
