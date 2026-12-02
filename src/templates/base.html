@@ -1,0 +1,28 @@
+<!-- УНГС site · {{version}} · {{version_date}} · {{version_note}} -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{domain}}{{path}}">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" href="assets/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-latin.woff2" as="font" type="font/woff2" crossorigin>
+{{prefetch}}</head>
+<body>
+
+{{header}}
+
+{{content}}
+
+{{footer}}
+
+<div id="toast"></div>
+<script src="assets/site.js"></script>
+{{page_script}}
+</body>
+</html>

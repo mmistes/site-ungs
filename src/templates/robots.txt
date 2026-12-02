@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /*?size=
+Clean-param: size&utm_source&utm_medium&utm_campaign&yclid&gclid /
+
+Sitemap: {{domain}}/sitemap.xml
