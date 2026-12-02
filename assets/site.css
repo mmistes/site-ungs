@@ -1,4 +1,4 @@
-/* УНГС site · v2.3 · 2026-12-02 · шапка без переносов, метрические двойники шрифтов · assets/site.css */
+/* УНГС site · v2.4 · 2026-12-02 · меню без сдвигов при переходах · assets/site.css */
 /* Локальные шрифты: Google отдаёт вариативные файлы, поэтому один файл на подмножество. */
 @font-face{font-family:Rubik;font-style:normal;font-weight:400 700;font-display:swap;
   src:url(fonts/rubik-cyrillic.woff2) format('woff2');
@@ -97,10 +97,14 @@ ul{margin:0;padding:0;list-style:none}
 .logo svg{width:42px;height:42px;flex:0 0 42px}
 .logo b{display:block;font-size:15px;font-weight:600;letter-spacing:.01em}
 .logo i{display:block;font-style:normal;font-size:11px;color:var(--amber);font-family:var(--mono);letter-spacing:.06em}
-.nav{display:none;align-items:stretch;align-self:stretch;gap:0;font-size:13.5px;color:#C4CFD4}
+/* Меню: ширина пунктов НЕ должна зависеть от состояния. Активный пункт отличался
+   font-weight:500 — полужирный Rubik шире обычного (до 3 px на весь ряд), и при
+   каждом переходе меню переразмечалось и сдвигалось. Теперь вес у всех пунктов
+   одинаковый, активный виден по белому цвету и подчёркиванию (размеры не меняются). */
+.nav{display:none;align-items:stretch;align-self:stretch;gap:0;font-size:13.5px;font-weight:500;color:#C4CFD4}
 .nav a{display:inline-flex;align-items:center;height:100%;padding:0 9px;line-height:1;position:relative;white-space:nowrap}
 .nav a:hover{color:#fff}
-.nav a[aria-current]{color:#fff;font-weight:500}
+.nav a[aria-current]{color:#fff}
 .nav a[aria-current]::after{content:"";position:absolute;left:9px;right:9px;bottom:14px;height:2px;background:var(--amber)}
 .hdr__act{display:flex;align-items:center;gap:10px}
 .hdr__tel{display:none;font-size:14px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
@@ -111,6 +115,7 @@ ul{margin:0;padding:0;list-style:none}
 .mnav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--ink)}
 .mnav.open{display:block}
 .mnav a{display:block;padding:13px 20px;border-bottom:1px solid #16202694;color:#C4CFD4;font-size:15px}
+.mnav a[aria-current]{color:#fff;background:rgba(255,255,255,.05);box-shadow:inset 3px 0 0 var(--amber)}
 .mnav a:last-child{color:var(--amber)}
 
 /* обложка (hero/pagehead) заходит под шапку: на первом экране за полупрозрачной
@@ -258,8 +263,10 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   .steps{grid-template-columns:repeat(4,1fr)}
   .ftr__top{grid-template-columns:1.2fr 1.4fr;gap:40px}
 }
-/* телефон в шапке — только там, где меню и кнопка уже точно помещаются */
-@media(min-width:1100px){
+/* телефон в шапке. Замер: логотип 241 + меню 441 + кнопка с телефоном 211 + зазоры 36
+   = 929 px. Внутри .wrap доступно (ширина окна − 15 полосы прокрутки − 40 отступов),
+   поэтому 1000 px — минимальная безопасная ширина с запасом 16 px. На 960 не влезает. */
+@media(min-width:1000px){
   .hdr__tel{display:block}
 }
 /* html без scroll-behavior:smooth — см. комментарий выше; для якорей поведение
