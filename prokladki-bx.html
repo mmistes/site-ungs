@@ -1,4 +1,4 @@
-<!-- УНГС site · v2.1 · 2026-12-02 · локальные шрифты, кэш, шапка и меню -->
+<!-- УНГС site · v2.2 · 2026-12-02 · единый каркас, без сдвигов, шапка-стекло -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="preload" href="assets/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="prefetch" href="price.html">
 <link rel="prefetch" href="order.html">
 </head>
@@ -23,12 +25,13 @@
   <div class="mnav" id="mnav"><a href="price.html">Прайс-лист</a><a href="prokladki-p.html">Прокладки П</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html" aria-current="page">БХ</a><a href="custom.html">По чертежам</a><a href="order.html">Заказ</a><a href="contacts.html">Контакты</a></div>
 </header>
 
-<section class="sec sec--white">
-  <div class="wrap">
-    <nav class="note" style="margin-bottom:14px"><a href="index.html">Главная</a> / <a href="price.html">Прайс-лист</a> / Прокладки БХ</nav>
-    <h1 class="h1" style="font-size:clamp(24px,3.4vw,36px)">Прокладки БХ — для соединений типа 2</h1>
-    <p class="lead" style="margin-top:10px">Прокладки исполнения БХ применяются в соединениях без зазора между торцами фланцев. Ряд БХ152–БХ168 по таблице 5 ГОСТ 28919-91. Изготавливаем под заказ.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+<section class="pagehead">
+  <div class="hero__bg"></div>
+  <div class="wrap pagehead__in">
+    <nav class="note crumb"><a href="index.html">Главная</a> / <a href="price.html">Прайс-лист</a> / Прокладки БХ</nav>
+    <h1>Прокладки БХ — для соединений типа 2</h1>
+    <p class="lead">Прокладки исполнения БХ применяются в соединениях без зазора между торцами фланцев. Ряд БХ152–БХ168 по таблице 5 ГОСТ 28919-91. Изготавливаем под заказ.</p>
+    <div class="pagehead__cta">
       <a class="btn btn--amber" href="order.html">Запросить стоимость</a>
       <a class="btn btn--line" href="mailto:ungs74@mail.ru?subject=Запрос%20по%20прокладкам%20БХ">Запросить размеры</a>
     </div>

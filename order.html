@@ -1,4 +1,4 @@
-<!-- УНГС site · v2.1 · 2026-12-02 · локальные шрифты, кэш, шапка и меню -->
+<!-- УНГС site · v2.2 · 2026-12-02 · единый каркас, без сдвигов, шапка-стекло -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="preload" href="assets/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="prefetch" href="price.html">
 <link rel="prefetch" href="order.html">
 </head>
@@ -23,11 +25,12 @@
   <div class="mnav" id="mnav"><a href="price.html">Прайс-лист</a><a href="prokladki-p.html">Прокладки П</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ</a><a href="custom.html">По чертежам</a><a href="order.html" aria-current="page">Заказ</a><a href="contacts.html">Контакты</a></div>
 </header>
 
-<section class="sec sec--white" style="padding-bottom:26px">
-  <div class="wrap">
-    <nav class="note" style="margin-bottom:14px"><a href="index.html">Главная</a> / Заказ</nav>
-    <h1 class="h1" style="font-size:clamp(24px,3.4vw,36px)">Расчёт стоимости и заказ</h1>
-    <p class="lead" style="margin-top:10px">Цены — из прайс-листа, с НДС 22%. Доставка считается ориентировочно по тарифам транспортных компаний.</p>
+<section class="pagehead">
+  <div class="hero__bg"></div>
+  <div class="wrap pagehead__in">
+    <nav class="note crumb"><a href="index.html">Главная</a> / Заказ</nav>
+    <h1>Расчёт стоимости и заказ</h1>
+    <p class="lead">Цены — из прайс-листа, с НДС 22%. Доставка считается ориентировочно по тарифам транспортных компаний.</p>
   </div>
 </section>
 

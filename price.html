@@ -1,4 +1,4 @@
-<!-- УНГС site · v2.1 · 2026-12-02 · локальные шрифты, кэш, шапка и меню -->
+<!-- УНГС site · v2.2 · 2026-12-02 · единый каркас, без сдвигов, шапка-стекло -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="preload" href="assets/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="prefetch" href="price.html">
 <link rel="prefetch" href="order.html">
 </head>
@@ -25,12 +27,13 @@
   <div class="mnav" id="mnav"><a href="price.html" aria-current="page">Прайс-лист</a><a href="prokladki-p.html">Прокладки П</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ</a><a href="custom.html">По чертежам</a><a href="order.html">Заказ</a><a href="contacts.html">Контакты</a></div>
 </header>
 
-<section class="sec sec--white" style="padding-bottom:32px">
-  <div class="wrap">
-    <div class="eyebrow" style="margin-bottom:8px">Прайс-лист 2026</div>
-    <h1 class="h1" style="font-size:clamp(24px,3.4vw,36px)">Прокладки по ГОСТ 28919-91</h1>
-    <p class="lead" style="margin-top:10px">Все цены указаны <b>с НДС 22%</b> за штуку для исполнения У2 (сталь 20). Оплата по договору, отгрузка со склада или транспортной компанией.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+<section class="pagehead">
+  <div class="hero__bg"></div>
+  <div class="wrap pagehead__in">
+    <div class="eyebrow">Прайс-лист 2026</div>
+    <h1>Прокладки по ГОСТ 28919-91</h1>
+    <p class="lead">Все цены указаны <b>с НДС 22%</b> за штуку для исполнения У2 (сталь 20). Оплата по договору, отгрузка со склада или транспортной компанией.</p>
+    <div class="pagehead__cta">
       <button class="btn btn--line btn--sm" data-dl="xls">Скачать XLS</button>
       <button class="btn btn--line btn--sm" data-dl="csv">Скачать CSV</button>
       <a class="btn btn--amber btn--sm" href="order.html">Рассчитать заказ</a>

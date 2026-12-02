@@ -1,4 +1,4 @@
-/* УНГС site · v2.1 · 2026-12-02 · локальные шрифты, кэш, шапка и меню */
+/* УНГС site · v2.2 · 2026-12-02 · единый каркас, без сдвигов, шапка-стекло */
 (function(){
   'use strict';
   var EMAIL='ungs74@mail.ru';
@@ -31,6 +31,28 @@
   /* menu */
   var burger=$('#burger'),mnav=$('#mnav');
   if(burger&&mnav){burger.addEventListener('click',function(){mnav.classList.toggle('open')});}
+
+  /* ---------- плавная прокрутка: только якоря внутри страницы ---------- */
+  /* scroll-behavior:smooth с html снят — иначе браузер анимирует восстановление
+     позиции прокрутки при переходе между страницами (видимый рывок). */
+  var reduceMotion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+  function scrollToTarget(el,block){
+    if(!el||!el.scrollIntoView) return;
+    try{ el.scrollIntoView({behavior:reduceMotion.matches?'auto':'smooth',block:block||'start'}); }
+    catch(err){ el.scrollIntoView(true); }
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
+    if(!a) return;
+    var href=a.getAttribute('href');
+    if(!href||href.length<2) return;
+    var el=null;
+    try{ el=document.querySelector(href); }catch(err){ return; }
+    if(!el) return;
+    e.preventDefault();
+    scrollToTarget(el,'start');
+    if(history&&history.pushState){ try{ history.pushState(null,'',href); }catch(err){} }
+  });
 
   /* ---------- прайс: фильтр/поиск ---------- */
   var tbl=$('#priceBody');
@@ -112,7 +134,7 @@
       if(f.product){for(var i=0;i<f.product.options.length;i++){if(f.product.options[i].value===code){f.product.selectedIndex=i;break}}}
       var q=Math.max(1,parseInt($('#cQty').value,10)||1);
       f.message.value='Обозначение: '+code+' · количество: '+q+' шт. · сумма: '+$('#oGoods').textContent+' (в т.ч. НДС 22%: '+$('#oVat').textContent+')\nДоставка: '+$('#oShip').textContent+' · итого: '+$('#oTotal').textContent;
-      f.scrollIntoView({behavior:'smooth',block:'start'});
+      scrollToTarget(f,'start');
       say('Расчёт перенесён в заявку');
     });
   }
@@ -143,7 +165,7 @@
         out.querySelector('[data-copy]').addEventListener('click',function(){
           if(navigator.clipboard)navigator.clipboard.writeText(body).then(function(){say('Скопировано')});
         });
-        out.scrollIntoView({behavior:'smooth',block:'nearest'});
+        scrollToTarget(out,'nearest');
       }
       location.href=mailto(subj,body);
     });
