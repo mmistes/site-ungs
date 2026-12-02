@@ -158,7 +158,11 @@
      текст письма собирается здесь же. */
   var SEND_URL='send.php';
 
-  function mailto(subject,body){return 'mailto:'+EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}
+  /* Кириллица внутри mailto: на Windows превращается в кракозябры: почтовый клиент
+     (Outlook и другие) читает адрес в системной кодировке, а не в UTF-8. Поэтому
+     письмо открываем пустым, а текст заказа копируем в буфер — вставить его надёжнее,
+     чем надеяться на encoding письма. */
+  var MAILTO_BARE='mailto:'+EMAIL;
 
   function collect(form){
     var f=form.elements, d={page:location.pathname+location.search};
@@ -198,12 +202,18 @@
       '<div class="note" style="margin:6px 0 10px">'+esc(text)+'</div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
         '<a class="btn btn--dark btn--sm" href="tel:'+PHONE_HREF+'">Позвонить '+PHONE+'</a>'+
-        '<a class="btn btn--line btn--sm" href="'+mailto('Заявка с сайта УНГС — '+(d.product||d.name),body)+'">Открыть письмо</a>'+
+        '<a class="btn btn--dark btn--sm" href="'+MAILTO_BARE+'" data-letter>Открыть письмо</a>'+
         '<button type="button" class="btn btn--line btn--sm" data-copy>Скопировать текст</button>'+
-      '</div>';
+      '</div>'+
+      '<div class="note" style="margin-top:8px">Нажмите «Открыть письмо» — текст заказа скопируется, вставьте его в письмо (Ctrl+V).</div>';
     var copy=box.querySelector('[data-copy]');
     if(copy) copy.addEventListener('click',function(){
       if(navigator.clipboard) navigator.clipboard.writeText(body).then(function(){say('Текст скопирован')});
+    });
+    /* клик по «Открыть письмо»: сразу копируем текст, чтобы оставалось только вставить */
+    var letter=box.querySelector('[data-letter]');
+    if(letter) letter.addEventListener('click',function(){
+      if(navigator.clipboard) navigator.clipboard.writeText(body).then(function(){say('Текст заказа скопирован — вставьте в письмо')});
     });
     scrollToTarget(box,'nearest');
   }
