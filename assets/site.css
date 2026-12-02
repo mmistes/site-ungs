@@ -82,11 +82,11 @@ ul{margin:0;padding:0;list-style:none}
 .logo svg{width:42px;height:42px;flex:0 0 42px}
 .logo b{display:block;font-size:15px;font-weight:600;letter-spacing:.01em}
 .logo i{display:block;font-style:normal;font-size:11px;color:var(--amber);font-family:var(--mono);letter-spacing:.06em}
-.nav{display:none;align-items:stretch;align-self:stretch;gap:2px;font-size:13.5px;color:#C4CFD4}
-.nav a{display:inline-flex;align-items:center;height:100%;padding:0 11px;line-height:1;position:relative}
+.nav{display:none;align-items:stretch;align-self:stretch;gap:0;font-size:13.5px;color:#C4CFD4}
+.nav a{display:inline-flex;align-items:center;height:100%;padding:0 9px;line-height:1;position:relative;white-space:nowrap}
 .nav a:hover{color:#fff}
 .nav a[aria-current]{color:#fff;font-weight:500}
-.nav a[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:14px;height:2px;background:var(--amber)}
+.nav a[aria-current]::after{content:"";position:absolute;left:9px;right:9px;bottom:14px;height:2px;background:var(--amber)}
 .hdr__act{display:flex;align-items:center;gap:10px}
 .hdr__tel{display:none;font-size:14px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .hdr__tel:hover{color:var(--amber)}
@@ -111,7 +111,7 @@ ul{margin:0;padding:0;list-style:none}
   linear-gradient(to right,rgba(95,179,196,.04) 1px,transparent 1px),
   linear-gradient(to bottom,rgba(95,179,196,.04) 1px,transparent 1px);
   background-size:120px 120px,120px 120px,24px 24px,24px 24px}
-.hero__in{position:relative;display:grid;gap:32px;padding:44px 0 48px}
+.hero__in{position:relative;display:grid;gap:32px;padding-block:44px 48px}
 .hero h1{margin:12px 0 0}
 .hero h1 .am{color:var(--amber)}
 .hero__sub{margin-top:14px;color:#AEBAC0;font-size:15.5px;max-width:52ch}
@@ -122,7 +122,7 @@ ul{margin:0;padding:0;list-style:none}
 
 /* pagehead — обложка дочерних страниц: тот же каркас, что у hero главной */
 .pagehead{position:relative;background:var(--ink);color:#fff;overflow:hidden}
-.pagehead__in{position:relative;padding:44px 0 48px}
+.pagehead__in{position:relative;padding-block:44px 48px}
 .pagehead h1{margin:0;max-width:26ch}
 .pagehead .eyebrow{margin:0 0 8px;color:#78868D}
 .pagehead .note{margin:0 0 16px;font-size:13px;color:#93A0A6}
@@ -238,11 +238,14 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   .sec{padding:72px 0}
   .nav{display:flex}
   .burger{display:none}
-  .hdr__tel{display:block}
-  .hero__in{grid-template-columns:1.06fr .94fr;gap:40px;padding:60px 0 64px}
-  .pagehead__in{padding:60px 0 64px}
+  .hero__in{grid-template-columns:1.06fr .94fr;gap:40px;padding-block:60px 64px}
+  .pagehead__in{padding-block:60px 64px}
   .steps{grid-template-columns:repeat(4,1fr)}
   .ftr__top{grid-template-columns:1.2fr 1.4fr;gap:40px}
+}
+/* телефон в шапке — только там, где меню и кнопка уже точно помещаются */
+@media(min-width:1100px){
+  .hdr__tel{display:block}
 }
 /* html без scroll-behavior:smooth — см. комментарий выше; для якорей поведение
    задаёт site.js с учётом prefers-reduced-motion. */
