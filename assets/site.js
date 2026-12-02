@@ -1,3 +1,4 @@
+/* УНГС site · v2.1 · 2026-12-02 · локальные шрифты, кэш, шапка и меню */
 (function(){
   'use strict';
   var EMAIL='ungs74@mail.ru';
