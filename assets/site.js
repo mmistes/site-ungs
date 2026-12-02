@@ -2,6 +2,7 @@
 (function(){
   'use strict';
   var EMAIL='ungs74@mail.ru';
+  var PHONE='+7 904 819-51-71', PHONE_HREF='+79048195171';
 
   /* цены: держать в синхроне с таблицами на страницах */
   var PRICES={
@@ -150,35 +151,94 @@
     });
   }
 
-  /* ---------- формы ---------- */
+  /* ---------- формы заявок ---------- */
+  /* Заявка уходит POST-запросом на send.php, а не через mailto: — у половины
+     снабженцев почтовая программа не настроена, и заявка терялась на этом шаге.
+     Если сервер недоступен, человек всё равно может отправить письмо вручную:
+     текст письма собирается здесь же. */
+  var SEND_URL='send.php';
+
   function mailto(subject,body){return 'mailto:'+EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}
-  $$('form[data-mail]').forEach(function(form){
+
+  function collect(form){
+    var f=form.elements, d={page:location.pathname+location.search};
+    ['name','inn','email','phone','city','product','message'].forEach(function(k){
+      if(f[k]) d[k]=String(f[k].value||'').trim();
+    });
+    d.consent=!!(f.consent&&f.consent.checked);
+    d.website=f.website?String(f.website.value||''):'';   /* поле-ловушка для ботов */
+    return d;
+  }
+
+  function letterText(d){
+    var L=['Заявка с сайта УНГС','---'];
+    if(d.inn)L.push('ИНН: '+d.inn);
+    L.push('Организация / ФИО: '+d.name,'E-mail: '+d.email);
+    if(d.phone)L.push('Телефон: '+d.phone);
+    if(d.city)L.push('Город: '+d.city);
+    if(d.product)L.push('Обозначение: '+d.product);
+    if(d.message)L.push('','Комментарий: '+d.message);
+    L.push('','Дата: '+new Date().toLocaleString('ru-RU'));
+    return L.join('\n');
+  }
+
+  function outBox(form){
+    var box=form.querySelector('.form-out');
+    if(box&&!box.hasAttribute('aria-live')) box.setAttribute('aria-live','polite');
+    return box;
+  }
+
+  function showError(form,d,text){
+    var box=outBox(form); if(!box) return;
+    var body=letterText(d);
+    box.className='form-out form-out--err show';
+    box.innerHTML='<div class="form-out__t">Не получилось отправить</div>'+
+      '<div class="note" style="margin:6px 0 10px">'+esc(text)+'</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+        '<a class="btn btn--dark btn--sm" href="tel:'+PHONE_HREF+'">Позвонить '+PHONE+'</a>'+
+        '<a class="btn btn--line btn--sm" href="'+mailto('Заявка с сайта УНГС — '+(d.product||d.name),body)+'">Открыть письмо</a>'+
+        '<button type="button" class="btn btn--line btn--sm" data-copy>Скопировать текст</button>'+
+      '</div>';
+    var copy=box.querySelector('[data-copy]');
+    if(copy) copy.addEventListener('click',function(){
+      if(navigator.clipboard) navigator.clipboard.writeText(body).then(function(){say('Текст скопирован')});
+    });
+    scrollToTarget(box,'nearest');
+  }
+
+  function showOk(form,d,id){
+    var box=outBox(form); if(!box) return;
+    box.className='form-out form-out--ok show';
+    box.innerHTML='<div class="form-out__t">Заявка отправлена</div>'+
+      '<div class="note" style="margin-top:6px">Номер '+esc(id)+'. Ответим на '+esc(d.email)+
+      ' в рабочее время. Если нужно срочно — '+PHONE+'.</div>';
+    form.reset();
+    scrollToTarget(box,'nearest');
+  }
+
+  $$('form[data-send]').forEach(function(form){
+    var btn=form.querySelector('[type=submit]');
+    var idle=btn?btn.textContent:'';
     form.addEventListener('submit',function(e){
       e.preventDefault();
-      var f=form.elements, name=(f.name&&f.name.value||'').trim(), email=(f.email&&f.email.value||'').trim();
-      if(!name||!email){say('Укажите имя и e-mail');(!name?f.name:f.email).focus();return}
-      var L=['Заявка с сайта УНГС','---'];
-      if(f.inn&&f.inn.value)L.push('ИНН: '+f.inn.value.trim());
-      L.push('Организация / ФИО: '+name,'E-mail: '+email);
-      if(f.phone&&f.phone.value)L.push('Телефон: '+f.phone.value.trim());
-      if(f.city&&f.city.value)L.push('Город: '+f.city.value.trim());
-      if(f.product)L.push('Обозначение: '+f.product.value);
-      if(f.message&&f.message.value.trim())L.push('','Комментарий: '+f.message.value.trim());
-      L.push('','Дата: '+new Date().toLocaleString('ru-RU'));
-      var body=L.join('\n'), subj='Заявка с сайта УНГС — '+(f.product?f.product.value:'');
-      var out=form.parentNode.querySelector('.form-out');
-      if(out){
-        out.classList.add('show');
-        out.innerHTML='<div class="mono" style="font-size:11px;color:#5C6B73;margin-bottom:6px">ПИСЬМО СФОРМИРОВАНО</div><pre>'+esc(body)+'</pre>'+
-          '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn--dark btn--sm" href="'+mailto(subj,body)+'">Открыть почту</a>'+
-          '<button type="button" class="btn btn--line btn--sm" data-copy>Скопировать</button></div>'+
-          '<div class="note" style="margin-top:8px">Если почтовая программа не открылась — скопируйте текст и отправьте на '+EMAIL+'</div>';
-        out.querySelector('[data-copy]').addEventListener('click',function(){
-          if(navigator.clipboard)navigator.clipboard.writeText(body).then(function(){say('Скопировано')});
-        });
-        scrollToTarget(out,'nearest');
-      }
-      location.href=mailto(subj,body);
+      var d=collect(form);
+      if(!d.name||d.name.length<2){say('Укажите имя или организацию');if(form.elements.name)form.elements.name.focus();return}
+      if(!d.email||d.email.indexOf('@')<1){say('Проверьте e-mail');if(form.elements.email)form.elements.email.focus();return}
+      if(form.elements.consent&&!d.consent){say('Нужно согласие на обработку данных');form.elements.consent.focus();return}
+
+      if(btn){btn.disabled=true;btn.textContent='Отправляем…'}
+
+      fetch(SEND_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(d)
+      }).then(function(r){return r.json().catch(function(){return {ok:false,error:'Сервер ответил непонятно'}})})
+        .then(function(res){
+          if(res&&res.ok){ showOk(form,d,res.id||''); }
+          else { showError(form,d,(res&&res.error)||'Сервер не принял заявку'); }
+        })
+        .catch(function(){ showError(form,d,'Нет связи с сервером'); })
+        .then(function(){ if(btn){btn.disabled=false;btn.textContent=idle} });
     });
   });
 

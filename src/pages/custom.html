@@ -46,13 +46,15 @@
     <div class="card card--pad">
       <h3>Объём и цена</h3>
       <p class="muted" style="font-size:14.5px">Стоимость и срок изготовления рассчитываются под конкретную партию. Минимальный объём и условия согласовываем до выставления счёта — единичные заказы обсуждаются отдельно.</p>
-      <form data-mail style="margin-top:12px">
+      <form data-send style="margin-top:12px">
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
         <div class="grid grid--2" style="gap:12px">
           <label><span class="label">Имя или организация *</span><input class="field" name="name" required></label>
           <label><span class="label">E-mail *</span><input class="field" name="email" type="email" required></label>
         </div>
         <label style="display:block;margin-top:12px"><span class="label">Что нужно изготовить</span>
           <textarea class="field" name="message" rows="3" placeholder="Тип, размер, материал, количество"></textarea></label>
+        <label class="consent"><input type="checkbox" name="consent" required><span>Согласен с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a></span></label>
         <button class="btn btn--dark" style="margin-top:12px" type="submit">Отправить заявку</button>
         <div class="form-out"></div>
       </form>

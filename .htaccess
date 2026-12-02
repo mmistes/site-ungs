@@ -29,9 +29,15 @@
 # }
 # location ~* \.html$ { add_header Cache-Control "public, max-age=0, must-revalidate"; }
 
-# Исходники генератора страниц — не для посетителей.
+# Служебные папки и файлы — только для сервера, не для браузера.
 # На VPS с nginx папку src/ просто не копируем в корень сайта.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^src/ - [F,L]
+  RewriteRule ^leads/ - [F,L]
+  RewriteRule ^config(-example)?\.php$ - [F,L]
 </IfModule>
+
+# nginx (эквивалент):
+# location ~ ^/(leads|src)/ { deny all; }
+# location ~ ^/config(-example)?\.php$ { deny all; }

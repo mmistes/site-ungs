@@ -1,4 +1,4 @@
-/* УНГС site · v2.7 · 2026-12-03 · заметная подсветка строки прайса · assets/site.css */
+/* УНГС site · v2.8 · 2026-12-03 · рабочая форма, страница политики ПДн · assets/site.css */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -244,6 +244,20 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .form-out{display:none;margin-top:14px;border:1px solid var(--bd);background:var(--paper);padding:14px}
 .form-out.show{display:block}
 .form-out pre{white-space:pre-wrap;font:400 12.5px/1.55 var(--mono);margin:0 0 10px}
+/* ответ формы: успех и ошибка */
+.form-out--ok{background:#F1FAF6;border-color:#BFE5D5;border-left:3px solid #2E9E6B}
+.form-out--err{background:#FDF2F1;border-color:#F0D3D0;border-left:3px solid #C4453C}
+.form-out__t{font-weight:700;font-size:15px}
+/* ловушка для ботов: поле есть в разметке, но человек его не видит и не может заполнить */
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+/* согласие на обработку данных */
+.consent{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13px;color:#5C6B73;cursor:pointer;line-height:1.45}
+.consent input{margin-top:3px;flex:0 0 auto}
+.consent a{color:#43525A;border-bottom:1px solid var(--bd)}
+.consent a:hover{color:var(--ink);border-bottom-color:var(--amber)}
+/* маркированный список в текстовых страницах (политика ПДн): глобальный сброс убирает маркеры */
+.list{margin:8px 0 16px;padding-left:22px;list-style:disc}
+.list li{margin:5px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:#fff;padding:10px 16px;font-size:13px;display:none;z-index:60}
 #toast.show{display:block}
 

@@ -60,7 +60,8 @@
         </ul>
       </div>
     </div>
-    <form class="card card--pad" id="orderForm" data-mail>
+    <form class="card card--pad" id="orderForm" data-send>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
       <div class="grid grid--2" style="gap:12px">
         <label><span class="label">Организация или ФИО *</span><input class="field" name="name" required></label>
         <label><span class="label">ИНН</span><input class="field" name="inn"></label>
@@ -71,8 +72,7 @@
       </div>
       <label style="display:block;margin-top:12px"><span class="label">Количество, исполнение, комментарий</span>
         <textarea class="field" name="message" rows="3"></textarea></label>
-      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;color:#5C6B73">
-        <input type="checkbox" required style="margin-top:3px"><span>Согласен на обработку данных для ответа на заказ.</span></label>
+      <label class="consent"><input type="checkbox" name="consent" required><span>Согласен с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a></span></label>
       <button class="btn btn--dark" style="margin-top:12px" type="submit">Отправить заказ</button>
       <div class="form-out"></div>
     </form>

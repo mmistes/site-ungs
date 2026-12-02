@@ -9,3 +9,5 @@ config.php
 # Служебный мусор Python
 __pycache__/
 *.pyc
+# Заявки с формы — только на сервере
+leads/

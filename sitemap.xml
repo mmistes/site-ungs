@@ -8,4 +8,5 @@
   <url><loc>https://ungs74.ru/custom.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://ungs74.ru/order.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://ungs74.ru/contacts.html</loc><priority>0.6</priority><changefreq>yearly</changefreq></url>
+  <url><loc>https://ungs74.ru/privacy.html</loc><priority>0.2</priority><changefreq>yearly</changefreq></url>
 </urlset>

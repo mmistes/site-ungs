@@ -263,7 +263,8 @@
         <div class="muted">ungs74@mail.ru · ежедневно до 18:00</div>
       </div>
     </div>
-    <form class="card card--pad" data-mail>
+    <form class="card card--pad" data-send>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
       <div class="grid grid--2" style="gap:12px">
         <label><span class="label">Имя или организация *</span><input class="field" name="name" required></label>
         <label><span class="label">E-mail *</span><input class="field" name="email" type="email" required></label>
@@ -272,6 +273,7 @@
       </div>
       <label style="display:block;margin-top:12px"><span class="label">Количество, исполнение, комментарий</span>
         <textarea class="field" name="message" rows="3"></textarea></label>
+      <label class="consent"><input type="checkbox" name="consent" required><span>Согласен с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a></span></label>
       <button class="btn btn--dark" style="margin-top:12px" type="submit">Отправить заявку</button>
       <div class="form-out"></div>
     </form>
