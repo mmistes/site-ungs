@@ -1,4 +1,4 @@
-/* УНГС site · v2.6 · 2026-12-03 · шрифты встроены в CSS, PT Sans · assets/site.css */
+/* УНГС site · v2.7 · 2026-12-03 · заметная подсветка строки прайса · assets/site.css */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -174,10 +174,22 @@ table.dim th{font:400 12px/1 var(--sans),sans-serif;color:var(--steel);text-alig
 table.dim td{padding:11px 14px;border-bottom:1px solid #EDF1F3;font-size:14.5px;font-variant-numeric:tabular-nums}
 table.dim tbody tr:hover{background:#F7FAFB}
 /* Строка прайса целиком ведёт на заказ. Ссылка есть в первой ячейке — она работает
-   без JS и с клавиатуры; остальная площадь строки перехватывается в site.js. */
+   без JS и с клавиатуры; остальная площадь строки перехватывается в site.js.
+   Подсветка намеренно заметная: тёплый фон + оранжевая полоса слева + подчёркнутое
+   обозначение. Раньше строка отличалась на 2 % яркости — глаз её не ловил. */
 tr[data-code]{cursor:pointer}
-tr[data-code]:hover .plink{border-bottom-color:var(--amber)}
+tr[data-code]:hover,
+tr[data-code]:focus-within{background:#FFF3E0}
+tr[data-code]:hover td,
+tr[data-code]:focus-within td{background:#FFF3E0}
+tr[data-code]:hover td:first-child,
+tr[data-code]:focus-within td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+tr[data-code]:hover .plink,
+tr[data-code]:focus-within .plink{border-bottom-color:var(--amber);color:var(--ink)}
+tr[data-code]:hover .ask,
+tr[data-code]:focus-within .ask{text-decoration:underline}
 .plink{color:inherit;font-weight:700;border-bottom:1px solid transparent}
+.plink:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .ask{color:var(--amber);font-size:12.5px;white-space:nowrap}
 .ask:hover{text-decoration:underline}
 table.dim .r{text-align:right}
