@@ -1,39 +1,36 @@
-/* УНГС site · v2.4 · 2026-12-02 · меню без сдвигов при переходах · assets/site.css */
-/* Локальные шрифты: Google отдаёт вариативные файлы, поэтому один файл на подмножество. */
-@font-face{font-family:Rubik;font-style:normal;font-weight:400 700;font-display:swap;
-  src:url(fonts/rubik-cyrillic.woff2) format('woff2');
+/* УНГС site · v2.5 · 2026-12-03 · PT Sans вместо Rubik, без подмены шрифта на ходу · assets/site.css */
+/* Локальные шрифты: один файл на подмножество.
+   font-display:optional выбран сознательно. При swap браузер показывает подставной шрифт,
+   а потом подменяет его настоящим: замерами проверено, что подставной уже PT Sans на
+   0,4–1,5 %, поэтому строки переразбивались, высота блоков менялась и граница тёмной
+   части «уезжала». С optional подмены на ходу не бывает: шрифт либо есть сразу,
+   либо системный до конца показа страницы. */
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:400;font-display:optional;
+  src:url(fonts/ptsans-400-cyr.woff2) format('woff2');
   unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Rubik;font-style:normal;font-weight:400 700;font-display:swap;
-  src:url(fonts/rubik-latin.woff2) format('woff2');
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:400;font-display:optional;
+  src:url(fonts/ptsans-400-lat.woff2) format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:700;font-display:optional;
+  src:url(fonts/ptsans-700-cyr.woff2) format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:700;font-display:optional;
+  src:url(fonts/ptsans-700-lat.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:optional;
   src:url(fonts/jbmono-cyrillic.woff2) format('woff2');
   unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:optional;
   src:url(fonts/jbmono-latin.woff2) format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-/* Метрические двойники. Пока woff2 грузится (font-display:swap), вместо Rubik стоит
-   Arial с подогнанными метриками: подмена шрифта не меняет ни число строк, ни высоту
-   блоков. Числа измерены на реальном тексте сайта (клон элемента с white-space:nowrap,
-   чтобы замер не зависел от переносов):
-   · текст (p, li, td, кнопки, меню) — Rubik шире Arial на 3,1 % (P 1,0309 · NAV 1,0428),
-     поэтому 103 %: при 104 % абзац в блоке «Цех» получал лишнюю строку (+30 px к высоте);
-   · заголовки h1–h3 — на 8,9 % (H1 1,0962 · H2 1,0823 · H3 1,0889), поэтому у них
-     отдельный двойник: при общей настройке H1 терял строку (140 px против 187);
-   · моно — JetBrains Mono шире Consolas в 1,080 раза.
-   Overrides считаны от высоты строки normal: Rubik 119 на 100 px (ascent 94 · descent 25),
-   JetBrains Mono 132 (102 · 30). Браузер умножает overrides на size-adjust, поэтому
-   значения делятся на коэффициент: 9400/S и 2500/S. */
-@font-face{font-family:'Rubik Fallback';src:local('Arial'),local('Helvetica'),local('Liberation Sans');size-adjust:103%;ascent-override:91.262%;descent-override:24.272%;line-gap-override:0%}
-@font-face{font-family:'Rubik Fallback Display';src:local('Arial'),local('Helvetica'),local('Liberation Sans');size-adjust:109%;ascent-override:86.239%;descent-override:22.936%;line-gap-override:0%}
-@font-face{font-family:'JB Mono Fallback';src:local('Consolas'),local('Courier New');size-adjust:108%;ascent-override:94.444%;descent-override:27.778%;line-gap-override:0%}
 :root{
   --ink:#0B0F12;--ink2:#12191E;--ink3:#1A232A;
   --paper:#F1F3F4;--white:#fff;
   --steel:#5C6B73;--steel2:#8C989E;
   --amber:#E8A33D;--amber2:#D5922F;--cyan:#5FB3C4;
   --bd:#DDE3E6;--bd2:#EAEFF1;
-  --mono:'JetBrains Mono','JB Mono Fallback',ui-monospace,monospace;
+  --sans:'PT Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'Consolas',monospace;
   --hdr-h:68px;                     /* высота шапки: один токен для всей геометрии */
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -44,12 +41,12 @@ html{-webkit-text-size-adjust:100%;overflow-y:scroll;scrollbar-gutter:stable;scr
 /* scroll-behavior:smooth снят с html намеренно: иначе браузер анимирует
    восстановление позиции прокрутки при переходе между страницами.
    Плавная прокрутка осталась только для якорей внутри страницы — assets/site.js. */
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 'Rubik','Rubik Fallback',system-ui,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 var(--sans),system-ui,sans-serif}
 img,svg{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 p{margin:0 0 12px}
-h1,h2,h3{margin:0;font-family:'Rubik','Rubik Fallback Display',system-ui,sans-serif;font-weight:600;line-height:1.15;letter-spacing:-.015em}
-h1{font-size:clamp(27px,4.3vw,44px);font-weight:700;letter-spacing:-.02em}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.16;letter-spacing:-.01em}
+h1{font-size:clamp(27px,4.3vw,42px);font-weight:700;letter-spacing:-.015em}
 h2{font-size:clamp(21px,2.6vw,31px)}
 h3{font-size:17px}
 ul{margin:0;padding:0;list-style:none}
@@ -69,7 +66,7 @@ ul{margin:0;padding:0;list-style:none}
 .hr{height:1px;background:var(--bd);border:0;margin:0}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:600 14px/1 'Rubik','Rubik Fallback',sans-serif;padding:14px 22px;cursor:pointer;border:1px solid transparent;transition:background-color .18s,color .18s,border-color .18s;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:700 14px/1 var(--sans),sans-serif;padding:14px 22px;cursor:pointer;border:1px solid transparent;transition:background-color .18s,color .18s,border-color .18s;text-align:center}
 .btn--sm{padding:10px 16px;font-size:13px}
 .btn--amber{background:var(--amber);color:var(--ink)}
 .btn--amber:hover{background:var(--amber2)}
@@ -95,19 +92,18 @@ ul{margin:0;padding:0;list-style:none}
 .hdr__in{display:flex;align-items:center;justify-content:space-between;gap:18px;height:100%}
 .logo{display:flex;align-items:center;gap:10px;color:#fff}
 .logo svg{width:42px;height:42px;flex:0 0 42px}
-.logo b{display:block;font-size:15px;font-weight:600;letter-spacing:.01em}
+.logo b{display:block;font-size:15px;font-weight:700;letter-spacing:.01em}
 .logo i{display:block;font-style:normal;font-size:11px;color:var(--amber);font-family:var(--mono);letter-spacing:.06em}
-/* Меню: ширина пунктов НЕ должна зависеть от состояния. Активный пункт отличался
-   font-weight:500 — полужирный Rubik шире обычного (до 3 px на весь ряд), и при
-   каждом переходе меню переразмечалось и сдвигалось. Теперь вес у всех пунктов
-   одинаковый, активный виден по белому цвету и подчёркиванию (размеры не меняются). */
-.nav{display:none;align-items:stretch;align-self:stretch;gap:0;font-size:13.5px;font-weight:500;color:#C4CFD4}
+/* Меню: ширина пунктов не зависит от состояния — активный отличается цветом
+   и подчёркиванием. Жирный начертание к активному не применяем: любое
+   изменение веса меняет ширину пункта и сдвигает весь ряд. */
+.nav{display:none;align-items:stretch;align-self:stretch;gap:0;font-size:13.5px;font-weight:400;color:#C4CFD4}
 .nav a{display:inline-flex;align-items:center;height:100%;padding:0 9px;line-height:1;position:relative;white-space:nowrap}
 .nav a:hover{color:#fff}
 .nav a[aria-current]{color:#fff}
 .nav a[aria-current]::after{content:"";position:absolute;left:9px;right:9px;bottom:14px;height:2px;background:var(--amber)}
 .hdr__act{display:flex;align-items:center;gap:10px}
-.hdr__tel{display:none;font-size:14px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.hdr__tel{display:none;font-size:14px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .hdr__tel:hover{color:var(--amber)}
 .burger{display:grid;place-items:center;width:40px;height:40px;background:none;border:1px solid #2A363D;color:#fff;cursor:pointer}
 .burger span{display:block;width:16px;height:1.5px;background:#fff;box-shadow:0 -5px 0 #fff,0 5px 0 #fff}
@@ -136,7 +132,7 @@ ul{margin:0;padding:0;list-style:none}
 .hero h1 .am{color:var(--amber)}
 .hero__sub{margin-top:14px;color:#AEBAC0;font-size:15.5px;max-width:52ch}
 .hero__facts{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px}
-.hero__fact b{display:block;font-size:17px;font-weight:600}
+.hero__fact b{display:block;font-size:17px;font-weight:700}
 .hero__fact span{display:block;font-size:12px;color:#7E8B91}
 .hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 
@@ -159,12 +155,12 @@ ul{margin:0;padding:0;list-style:none}
 .dwg__top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#6E7C83;margin-bottom:6px}
 .dwg__spec{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#223038;margin-top:10px}
 .dwg__spec div{background:#0F161B;padding:8px 10px;font-family:var(--mono);font-size:10.5px;color:#8B979D}
-.dwg__spec b{display:block;color:#E8EDEF;font-weight:500;font-size:11.5px;margin-top:2px}
+.dwg__spec b{display:block;color:#E8EDEF;font-weight:400;font-size:11.5px;margin-top:2px}
 
 /* facts strip */
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #223038}
 .facts div{padding:16px 0;border-bottom:1px solid #223038}
-.facts b{display:block;font-size:15px;font-weight:600}
+.facts b{display:block;font-size:15px;font-weight:700}
 .facts span{font-size:12px;color:#7E8B91}
 
 /* cards & grids */
@@ -173,20 +169,20 @@ ul{margin:0;padding:0;list-style:none}
 .card--pad{padding:24px}
 .card h3{margin-bottom:6px}
 .card__ico{color:var(--cyan)}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:3px 8px;white-space:nowrap;border:1px solid}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:400;padding:3px 8px;white-space:nowrap;border:1px solid}
 .tag--in{background:#EAF5EF;color:#1F6B45;border-color:#CFE7DA}
 .tag--order{background:#FAF2E3;color:#8A5B10;border-color:#EEDCBB}
 .tag--stock{background:#EAF5EF;color:#1F6B45;border-color:#CFE7DA}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--bd);background:#fff;padding:7px 11px;font-size:13.5px;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer}
 .chip:hover{border-color:var(--ink)}
-.chip b{font-weight:600;font-variant-numeric:tabular-nums}
+.chip b{font-weight:700;font-variant-numeric:tabular-nums}
 .chip span{font-size:12px;color:var(--steel)}
 
 /* tables */
 .tw{overflow-x:auto;border:1px solid var(--bd);background:#fff}
 table.dim{width:100%;border-collapse:collapse;min-width:660px}
-table.dim th{font:500 12px/1 'Rubik','Rubik Fallback',sans-serif;color:var(--steel);text-align:left;padding:11px 14px;background:#EDF1F3;border-bottom:1px solid #DAE1E4;white-space:nowrap}
+table.dim th{font:400 12px/1 var(--sans),sans-serif;color:var(--steel);text-align:left;padding:11px 14px;background:#EDF1F3;border-bottom:1px solid #DAE1E4;white-space:nowrap}
 table.dim td{padding:11px 14px;border-bottom:1px solid #EDF1F3;font-size:14.5px;font-variant-numeric:tabular-nums}
 table.dim tbody tr:hover{background:#F7FAFB}
 table.dim .r{text-align:right}
@@ -195,12 +191,12 @@ table.dim tr.hide{display:none}
 /* price toolbar */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .seg{display:inline-flex;border:1px solid var(--bd);background:#fff}
-.seg button{font:500 13px 'Rubik','Rubik Fallback';padding:8px 14px;background:none;border:0;cursor:pointer;color:var(--steel)}
+.seg button{font:400 13px var(--sans);padding:8px 14px;background:none;border:0;cursor:pointer;color:var(--steel)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .search{flex:1;min-width:180px}
-.field{width:100%;border:1px solid #D6DEE2;background:#fff;padding:11px 13px;font:400 14.5px 'Rubik','Rubik Fallback';color:var(--ink);outline:none}
+.field{width:100%;border:1px solid #D6DEE2;background:#fff;padding:11px 13px;font:400 14.5px var(--sans);color:var(--ink);outline:none}
 .field:focus{border-color:var(--ink)}
-.label{display:block;font:500 12px 'Rubik','Rubik Fallback';color:var(--steel);margin-bottom:5px}
+.label{display:block;font:400 12px var(--sans);color:var(--steel);margin-bottom:5px}
 select.field{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235C6B73' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:32px}
 
 /* steps */
@@ -225,7 +221,7 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .ftr__top{display:grid;gap:26px}
 .ftr a:hover{color:var(--amber)}
 .ftr__cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.ftr__cols h4{margin:0 0 8px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#647178}
+.ftr__cols h4{margin:0 0 8px;font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#647178}
 .ftr__cols a,.ftr__cols span{display:block;padding:2px 0}
 .ftr__bot{margin-top:26px;padding-top:16px;border-top:1px solid #1E2A31;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:12px;color:#5F6C73}
 
@@ -233,9 +229,9 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .notice{border:1px solid var(--bd);background:#fff;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .faq{border-top:1px solid var(--bd)}
 .faq details{border-bottom:1px solid var(--bd);padding:14px 0}
-.faq summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary{cursor:pointer;font-weight:400;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--amber);font-weight:600}
+.faq summary::after{content:"+";color:var(--amber);font-weight:700}
 .faq details[open] summary::after{content:"–"}
 .faq p{margin:8px 0 0;color:var(--steel);font-size:14px}
 .form-out{display:none;margin-top:14px;border:1px solid var(--bd);background:var(--paper);padding:14px}
