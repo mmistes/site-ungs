@@ -100,8 +100,19 @@
     var zn=$('#czone');
     if(zn) zn.innerHTML=ZONES.map(function(z,i){return '<option value="'+i+'">'+z[0]+'</option>'}).join('');
 
-    var qUrl=new URLSearchParams(location.search).get('size');
+    var params=new URLSearchParams(location.search);
+    var qUrl=params.get('size');
     if(qUrl&&sizeList().indexOf(qUrl)>-1) sel.value=qUrl;
+    /* пришли по кнопке «запросить цену» — сразу подставляем текст запроса в форму */
+    if(params.get('ask')){
+      var f0=$('#orderForm');
+      var code0=sel.value;
+      if(f0&&f0.message&&!f0.message.value){
+        f0.message.value='Прошу сообщить цену и срок изготовления на '+code0+'.';
+      }
+      var sel2=$('#orderForm')&&f0.product;
+      if(sel2){for(var k=0;k<sel2.options.length;k++){if(sel2.options[k].value===code0){sel2.selectedIndex=k;break}}}
+    }
   }
 
   function calc(){
@@ -168,6 +179,17 @@
         scrollToTarget(out,'nearest');
       }
       location.href=mailto(subj,body);
+    });
+  });
+
+  /* ---------- строка прайса целиком ведёт на заказ ---------- */
+  /* Ссылка уже стоит в первой ячейке: работает без JS и с клавиатуры.
+     Здесь расширяем зону клика на всю строку — на телефоне попасть по тексту сложно. */
+  $$('tr[data-code]').forEach(function(tr){
+    tr.addEventListener('click',function(e){
+      if(e.target.closest('a')) return;          /* по самой ссылке — обычный переход */
+      var a=tr.querySelector('a.plink');
+      if(a) location.href=a.getAttribute('href');
     });
   });
 

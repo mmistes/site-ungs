@@ -105,6 +105,14 @@ ul{margin:0;padding:0;list-style:none}
 .hdr__act{display:flex;align-items:center;gap:10px}
 .hdr__tel{display:none;font-size:14px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .hdr__tel:hover{color:var(--amber)}
+/* На узких экранах номер в шапку не влезает — вместо него кнопка звонка в один тап. */
+.hdr__call{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  border:1px solid #2A363D;color:#fff;flex:0 0 auto}
+.hdr__call:hover,.hdr__call:focus-visible{border-color:var(--amber);color:var(--amber)}
+@media(min-width:1000px){.hdr__call{display:none}}
+/* ниже 560 px места в шапке хватает только на знак: текстовый логотип убираем,
+   ссылка на главную остаётся (знак «УНГС» читается) */
+@media(max-width:560px){.logo span{display:none};.logo svg{width:38px;height:38px;flex:0 0 38px}}
 .burger{display:grid;place-items:center;width:40px;height:40px;background:none;border:1px solid #2A363D;color:#fff;cursor:pointer}
 .burger span{display:block;width:16px;height:1.5px;background:#fff;box-shadow:0 -5px 0 #fff,0 5px 0 #fff}
 /* мобильное меню — выпадающая панель под шапкой: высота шапки остаётся 68 px */
@@ -178,6 +186,8 @@ ul{margin:0;padding:0;list-style:none}
 .chip:hover{border-color:var(--ink)}
 .chip b{font-weight:700;font-variant-numeric:tabular-nums}
 .chip span{font-size:12px;color:var(--steel)}
+.chip--ask{flex-direction:column;align-items:flex-start;gap:2px}
+.chip__ask{color:var(--amber) !important}
 
 /* tables */
 .tw{overflow-x:auto;border:1px solid var(--bd);background:#fff}
@@ -185,6 +195,13 @@ table.dim{width:100%;border-collapse:collapse;min-width:660px}
 table.dim th{font:400 12px/1 var(--sans),sans-serif;color:var(--steel);text-align:left;padding:11px 14px;background:#EDF1F3;border-bottom:1px solid #DAE1E4;white-space:nowrap}
 table.dim td{padding:11px 14px;border-bottom:1px solid #EDF1F3;font-size:14.5px;font-variant-numeric:tabular-nums}
 table.dim tbody tr:hover{background:#F7FAFB}
+/* Строка прайса целиком ведёт на заказ. Ссылка есть в первой ячейке — она работает
+   без JS и с клавиатуры; остальная площадь строки перехватывается в site.js. */
+tr[data-code]{cursor:pointer}
+tr[data-code]:hover .plink{border-bottom-color:var(--amber)}
+.plink{color:inherit;font-weight:700;border-bottom:1px solid transparent}
+.ask{color:var(--amber);font-size:12.5px;white-space:nowrap}
+.ask:hover{text-decoration:underline}
 table.dim .r{text-align:right}
 table.dim tr.hide{display:none}
 
