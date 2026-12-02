@@ -1,0 +1,15 @@
+# Единые переводы строк: сайт выкладывается на Linux, поэтому в репозитории LF.
+# Без этого git на Windows переводит файлы в CRLF, и каждая сборка показывает
+# «изменены все страницы», хотя содержимое то же.
+* text=auto eol=lf
+
+# Бинарные файлы — не трогать
+*.woff2 binary
+*.woff binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.zip binary
