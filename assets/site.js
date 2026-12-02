@@ -167,11 +167,13 @@
     });
     d.consent=!!(f.consent&&f.consent.checked);
     d.website=f.website?String(f.website.value||''):'';   /* поле-ловушка для ботов */
+    if(form.hasAttribute('data-cart')) d.items=cartRead();
     return d;
   }
 
   function letterText(d){
     var L=['Заявка с сайта УНГС','---'];
+    if(d.items&&d.items.length){L.push('Состав заказа:');d.items.forEach(function(it){L.push('  '+it.c+' — '+it.q+' шт.')});L.push('---')}
     if(d.inn)L.push('ИНН: '+d.inn);
     L.push('Организация / ФИО: '+d.name,'E-mail: '+d.email);
     if(d.phone)L.push('Телефон: '+d.phone);
@@ -222,6 +224,14 @@
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var d=collect(form);
+      /* заказ нельзя отправить без позиций */
+      if(form.hasAttribute('data-cart') && !d.items.length){
+        var bo=outBox(form);
+        if(bo){bo.className='form-out form-out--err show';
+          bo.innerHTML='<div class="form-out__t">В заказе нет позиций</div>'
+            +'<div class="note" style="margin-top:6px">Добавьте размеры в <a href="price.html">прайс-листе</a> — кнопка «+» в строке.</div>';}
+        return;
+      }
       if(!d.name||d.name.length<2){say('Укажите имя или организацию');if(form.elements.name)form.elements.name.focus();return}
       if(!d.email||d.email.indexOf('@')<1){say('Проверьте e-mail');if(form.elements.email)form.elements.email.focus();return}
       if(form.elements.consent&&!d.consent){say('Нужно согласие на обработку данных');form.elements.consent.focus();return}
@@ -234,7 +244,7 @@
         body:JSON.stringify(d)
       }).then(function(r){return r.json().catch(function(){return {ok:false,error:'Сервер ответил непонятно'}})})
         .then(function(res){
-          if(res&&res.ok){ showOk(form,d,res.id||''); }
+          if(res&&res.ok){ showOk(form,d,res.id||''); if(form.hasAttribute('data-cart')){cartWrite([]);} }
           else { showError(form,d,(res&&res.error)||'Сервер не принял заявку'); }
         })
         .catch(function(){ showError(form,d,'Нет связи с сервером'); })
@@ -247,11 +257,137 @@
      Здесь расширяем зону клика на всю строку — на телефоне попасть по тексту сложно. */
   $$('tr[data-code]').forEach(function(tr){
     tr.addEventListener('click',function(e){
-      if(e.target.closest('a')) return;          /* по самой ссылке — обычный переход */
+      if(e.target.closest('a,button')) return;   /* ссылка и кнопка «+» работают сами */
       var a=tr.querySelector('a.plink');
       if(a) location.href=a.getAttribute('href');
     });
   });
+
+
+  /* ---------- корзина ---------- */
+  /* Заказ живёт в браузере (localStorage): до отправки на сервер ничего не уходит,
+     человек может собрать список позиций и вернуться к нему позже. */
+  var CART_KEY='ungs_cart';
+
+  function cartRead(){
+    try{var a=JSON.parse(localStorage.getItem(CART_KEY)||'[]');return Array.isArray(a)?a:[]}
+    catch(e){return []}
+  }
+  function cartWrite(list){
+    try{localStorage.setItem(CART_KEY,JSON.stringify(list))}catch(e){}
+    cartBadge();
+    renderCart();
+  }
+  function cartCount(){return cartRead().reduce(function(n,it){return n+(it.q||0)},0)}
+  function cartAdd(code,qty){
+    var list=cartRead(), found=null, i;
+    for(i=0;i<list.length;i++) if(list[i].c===code) found=list[i];
+    if(found) found.q=(found.q||0)+(qty||1);
+    else list.push({c:code,q:qty||1});
+    cartWrite(list);
+    say(code+' — в заказе');
+  }
+  function cartSet(code,qty){
+    var list=cartRead(), i;
+    for(i=0;i<list.length;i++){
+      if(list[i].c===code){
+        if(qty<=0) list.splice(i,1); else list[i].q=qty;
+        break;
+      }
+    }
+    cartWrite(list);
+  }
+  function cartBadge(){
+    var n=cartCount();
+    $$('[data-cart-count]').forEach(function(el){
+      el.textContent=n>99?'99+':String(n);
+      if(n>0) el.removeAttribute('hidden'); else el.setAttribute('hidden','');
+    });
+    $$('[data-cart-link]').forEach(function(a){
+      a.setAttribute('aria-label','В заказе '+n+' позиций. Перейти к оформлению');
+    });
+  }
+  function cartSum(list){
+    var sum=0, unknown=0;
+    list.forEach(function(it){
+      var p=PRICES[it.c];
+      if(typeof p==='number') sum+=p*(it.q||0); else unknown+=(it.q||0);
+    });
+    return {sum:sum,unknown:unknown};
+  }
+
+  document.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('[data-add]'):null;
+    if(!btn) return;
+    e.preventDefault();
+    e.stopPropagation();   /* иначе клик всплывёт до строки и уведёт на страницу заказа */
+    cartAdd(btn.getAttribute('data-add'),1);
+    btn.classList.add('is-added');
+    setTimeout(function(){btn.classList.remove('is-added')},900);
+  });
+
+  function renderCart(){
+    var box=document.getElementById('cartBox');
+    if(!box) return;
+    var list=cartRead();
+    var wrap=document.getElementById('cartFormWrap');
+    if(wrap){ if(list.length) wrap.removeAttribute('hidden'); else wrap.setAttribute('hidden',''); }
+    if(!list.length){
+      box.innerHTML='<div class="cart-empty"><div class="form-out__t">В заказе пока ничего нет</div>'+
+        '<p class="muted" style="margin-top:6px">Откройте <a href="price.html">прайс-лист</a> и нажмите «+» у нужных размеров — '+
+        'можно собрать сразу несколько позиций и отправить одним запросом.</p>'+
+        '<a class="btn btn--amber" style="margin-top:8px" href="price.html">Перейти к прайсу</a></div>';
+      return;
+    }
+    var rows=list.map(function(it){
+      var p=PRICES[it.c], sum=(typeof p==='number')?money(p*(it.q||0)):'по запросу';
+      return '<tr data-code="'+it.c+'">'+
+        '<td><a class="plink" href="order.html?size='+encodeURIComponent(it.c)+'">'+esc(it.c)+'</a></td>'+
+        '<td class="r">'+((typeof p==='number')?money(p):'—')+'</td>'+
+        '<td><span class="qty">'+
+          '<button type="button" data-dec="'+it.c+'" aria-label="Уменьшить количество">−</button>'+
+          '<input class="field qty__in" type="number" min="1" value="'+(it.q||1)+'" data-qty="'+it.c+'" aria-label="Количество '+it.c+'">'+
+          '<button type="button" data-inc="'+it.c+'" aria-label="Увеличить количество">+</button>'+
+        '</span></td>'+
+        '<td class="r"><b>'+sum+'</b></td>'+
+        '<td class="r"><button type="button" class="del" data-del="'+it.c+'" aria-label="Убрать '+it.c+'">✕</button></td>'+
+        '</tr>';
+    }).join('');
+    var t=cartSum(list);
+    box.innerHTML='<div class="tw"><table class="dim"><thead><tr>'+
+      '<th>Обозначение</th><th class="r">Цена с НДС</th><th>Количество</th><th class="r">Сумма</th><th></th>'+
+      '</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div class="cart-sum"><span>Позиций: '+list.length+' · штук: '+cartCount()+'</span>'+
+      '<b>Итого с НДС: '+money(t.sum)+'</b></div>'+
+      (t.unknown?'<p class="note" style="margin-top:8px">Позиции без цены ('+t.unknown+' шт.) считаются по запросу — '+
+        'стоимость подтвердит менеджер в КП.</p>':'')+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+
+        '<a class="btn btn--line btn--sm" href="price.html">Добавить ещё</a>'+
+        '<button class="btn btn--line btn--sm" type="button" data-clear>Очистить заказ</button>'+
+      '</div>';
+
+    box.onclick=function(e){
+      var t2=e.target.closest('[data-inc],[data-dec],[data-del],[data-clear]');
+      if(!t2) return;
+      if(t2.hasAttribute('data-clear')){cartWrite([]);say('Заказ очищен');return}
+      var code=t2.getAttribute('data-inc')||t2.getAttribute('data-dec')||t2.getAttribute('data-del');
+      var cur=0;
+      cartRead().forEach(function(it){if(it.c===code)cur=it.q||0});
+      if(t2.hasAttribute('data-inc')) cartSet(code,cur+1);
+      else if(t2.hasAttribute('data-dec')) cartSet(code,Math.max(1,cur-1));
+      else cartSet(code,0);
+    };
+
+    $$('[data-qty]',box).forEach(function(inp){
+      inp.addEventListener('change',function(){
+        var v=parseInt(inp.value,10)||1;
+        cartSet(inp.getAttribute('data-qty'),Math.max(1,v));
+      });
+    });
+  }
+
+  cartBadge();
+  renderCart();
 
   /* ---------- выгрузки ---------- */
   function rows(){

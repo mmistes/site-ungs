@@ -1,0 +1,123 @@
+<!-- УНГС site · v2.9 · 2026-12-03 · корзина: несколько позиций в одну заявку -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заказ — состав и оформление | УНГС</title>
+<meta name="description" content="Соберите нужные типоразмеры прокладок в один заказ и отправьте заявку: пришлём цену, наличие и срок с НДС 22%.">
+<link rel="canonical" href="https://ungs74.ru/cart.html">
+<link rel="stylesheet" href="assets/fonts.css?v=v2.9">
+<link rel="stylesheet" href="assets/site.css?v=v2.9">
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+      <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
+    </a>
+    <nav class="nav">
+      <a href="price.html">Прайс-лист</a>
+      <a href="prokladki-p.html">Тип П</a>
+      <a href="prokladki-pf.html">Пф и К</a>
+      <a href="prokladki-bx.html">БХ</a>
+      <a href="custom.html">По чертежам</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="hdr__act">
+      <a class="hdr__cart" href="cart.html" data-cart-link aria-label="В заказе 0 шт. Перейти к оформлению"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2A2 2 0 0 0 9.3 16h7.9a2 2 0 0 0 2-1.6L21 7H6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="hdr__cart-n" data-cart-count hidden>0</span></a>
+      <a class="hdr__tel" href="tel:+79048195171">+7 904 819-51-71</a>
+      <a class="hdr__call" href="tel:+79048195171" aria-label="Позвонить: +7 904 819-51-71"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.7 10.9c1.4 2.7 3.7 5 6.4 6.4l2.1-2.1c.3-.3.7-.4 1.1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.5 21 3 13.5 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1.1l-2.1 2.2Z" fill="currentColor"/></svg></a>
+      <a class="btn btn--amber btn--sm" href="order.html">Заказ</a>
+      <button class="burger" id="burger" aria-label="Меню"><span></span></button>
+    </div>
+  </div>
+  <div class="mnav" id="mnav">
+    <a href="price.html">Прайс-лист</a>
+    <a href="prokladki-p.html">Прокладки П</a>
+    <a href="prokladki-pf.html">Прокладки Пф и К</a>
+    <a href="prokladki-bx.html">Прокладки БХ</a>
+    <a href="custom.html">По чертежам заказчика</a>
+    <a href="order.html">Заказ и расчёт</a>
+    <a href="contacts.html">Контакты</a>
+  </div>
+</header>
+
+<section class="pagehead">
+  <div class="hero__bg"></div>
+  <div class="wrap pagehead__in">
+    <nav class="note crumb"><a href="index.html">Главная</a> / Заказ</nav>
+    <h1>Заказ</h1>
+    <p class="lead">Соберите нужные размеры в один список — отправим цену, наличие и срок одним ответом, без переписки по каждой позиции.</p>
+  </div>
+</section>
+
+<section class="sec sec--paper sec--bt" style="padding-top:32px">
+  <div class="wrap">
+    <div id="cartBox"></div>
+  </div>
+</section>
+
+<section class="sec sec--white sec--bt" id="form">
+  <div class="wrap grid grid--2" style="gap:28px;align-items:start" id="cartFormWrap" hidden>
+    <div>
+      <h2>Оформление</h2>
+      <p class="muted" style="margin-top:8px;font-size:14.5px">Заполните контакты — ответим на почту в рабочее время. Цены с НДС 22%, состав заказа уже подставлен.</p>
+      <div class="card" style="margin-top:16px;padding:16px">
+        <div class="note">Что дальше</div>
+        <ul class="list" style="margin-top:8px;font-size:14px">
+          <li>проверим наличие и срок по каждой позиции;</li>
+          <li>пришлём КП и счёт на оплату;</li>
+          <li>отгрузим со склада или запустим в изготовление;</li>
+          <li>передадим УПД и паспорт качества на партию.</li>
+        </ul>
+      </div>
+      <p class="note" style="margin-top:14px">Нужно срочно? <a href="tel:+79048195171">+7 904 819-51-71</a></p>
+    </div>
+
+    <form class="card card--pad" id="cartForm" data-send data-cart>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
+      <div class="grid grid--2" style="gap:12px">
+        <label><span class="label">Организация или ФИО *</span><input class="field" name="name" required></label>
+        <label><span class="label">ИНН</span><input class="field" name="inn"></label>
+        <label><span class="label">E-mail *</span><input class="field" name="email" type="email" required></label>
+        <label><span class="label">Телефон</span><input class="field" name="phone" type="tel"></label>
+        <label style="grid-column:1/-1"><span class="label">Город доставки</span><input class="field" name="city"></label>
+      </div>
+      <label style="display:block;margin-top:12px"><span class="label">Комментарий к заказу</span>
+        <textarea class="field" name="message" rows="3" placeholder="Исполнение (У2/К1/К3), срок, условия доставки"></textarea></label>
+      <label class="consent"><input type="checkbox" name="consent" required><span>Согласен с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a></span></label>
+      <button class="btn btn--dark" style="margin-top:12px" type="submit">Отправить заказ</button>
+      <div class="form-out"></div>
+    </form>
+  </div>
+</section>
+
+<footer class="ftr">
+  <div class="wrap ftr__top">
+    <div>
+      <div class="logo" style="color:#fff">
+        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+        <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
+      </div>
+      <div style="margin-top:12px;line-height:1.7">ООО «Уралнефтегазсервис» (УНГС)<br>ИНН 7449106887 · КПП 744901001 · ОГРН 1127449000161<br>454046, Челябинск, ул. Барбюса, 269, 1а<br>454010, Челябинск, ул. Пограничная, 4</div>
+    </div>
+    <div class="ftr__cols">
+      <div><h4>Разделы</h4><a href="price.html">Прайс-лист</a><a href="custom.html">По чертежам</a><a href="order.html">Заказ</a><a href="contacts.html">Контакты</a><a href="privacy.html">Политика конфиденциальности</a></div>
+      <div><h4>Продукция</h4><a href="prokladki-p.html">П23–П74</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ152–БХ168</a></div>
+      <div><h4>Связь</h4><a href="tel:+79048195171">+7 904 819-51-71</a><a href="mailto:ungs74@mail.ru">ungs74@mail.ru</a><span>ежедневно до 18:00</span></div>
+    </div>
+  </div>
+  <div class="wrap ftr__bot">
+    <span>© 2012–2026 ООО «Уралнефтегазсервис» (УНГС)</span>
+    <span>Цены с НДС 22%. Информация не является публичной офертой.</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+<script src="assets/site.js?v=v2.9"></script>
+
+</body>
+</html>

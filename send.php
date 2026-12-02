@@ -105,6 +105,23 @@ $product  = str_field($data, 'product', 60);
 $message  = str_field($data, 'message', 4000);
 $consent  = !empty($data['consent']);
 
+/* Позиции корзины: обозначение и количество. Ограничиваем 50 строками,
+   чтобы один запрос не превратился в простыню. */
+$items = [];
+if (isset($data['items']) && is_array($data['items'])) {
+    foreach (array_slice($data['items'], 0, 50) as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $code = str_field($row, 'c', 60);
+        $qty  = (int)($row['q'] ?? 0);
+        if ($code === '' || $qty < 1) {
+            continue;
+        }
+        $items[] = ['code' => $code, 'qty' => min($qty, 100000)];
+    }
+}
+
 if (mb_strlen($name) < 2) {
     fail('Укажите имя или организацию');
 }
@@ -131,6 +148,7 @@ $lead = [
     'city'    => $city,
     'product' => $product,
     'message' => $message,
+    'items'   => $items,
     'agent'   => mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300),
 ];
 
@@ -165,6 +183,13 @@ if ($phone !== '')   { $lines[] = 'Телефон: ' . $phone; }
 if ($org !== '')     { $lines[] = 'ИНН: ' . $org; }
 if ($city !== '')    { $lines[] = 'Город: ' . $city; }
 if ($product !== '') { $lines[] = 'Обозначение: ' . $product; }
+if ($items) {
+    $lines[] = '';
+    $lines[] = 'Состав заказа:';
+    foreach ($items as $row) {
+        $lines[] = '  ' . $row['code'] . ' — ' . $row['qty'] . ' шт.';
+    }
+}
 if ($message !== '') { $lines[] = ''; $lines[] = 'Сообщение:'; $lines[] = $message; }
 if ($lead['page'] !== '') { $lines[] = ''; $lines[] = 'Страница: ' . $lead['page']; }
 

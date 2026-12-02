@@ -1,4 +1,4 @@
-/* УНГС site · v2.8 · 2026-12-03 · рабочая форма, страница политики ПДн · assets/site.css */
+/* УНГС site · v2.9 · 2026-12-03 · корзина заказа · assets/site.css */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -12,6 +12,8 @@
   --hdr-h:68px;                     /* высота шапки: один токен для всей геометрии */
 }
 *,*::before,*::after{box-sizing:border-box}
+/* атрибут hidden должен побеждать display:grid у .grid */
+[hidden]{display:none !important}
 /* Полоса прокрутки зарезервирована всегда: clientWidth одинаков на всех страницах,
    поэтому переход между страницами разной высоты не сдвигает контент по горизонтали.
    overflow-y:scroll — fallback для браузеров без scrollbar-gutter. */
@@ -255,6 +257,31 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .consent input{margin-top:3px;flex:0 0 auto}
 .consent a{color:#43525A;border-bottom:1px solid var(--bd)}
 .consent a:hover{color:var(--ink);border-bottom-color:var(--amber)}
+
+/* ---------- корзина ---------- */
+.hdr__cart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  border:1px solid #2A363D;color:#fff;flex:0 0 auto}
+.hdr__cart:hover,.hdr__cart:focus-visible{border-color:var(--amber);color:var(--amber)}
+.hdr__cart-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;
+  background:var(--amber);color:var(--ink);font:700 11px/18px var(--sans);text-align:center}
+.add{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--bd);
+  background:#fff;color:var(--ink);cursor:pointer;font:700 15px/1 var(--sans);
+  transition:background-color .15s,border-color .15s,color .15s}
+.add:hover,.add:focus-visible{border-color:var(--amber);color:var(--amber)}
+.add.is-added{background:#2E9E6B;border-color:#2E9E6B;color:#fff}
+.chip-wrap{display:inline-flex;align-items:stretch;gap:6px}
+.cart-empty{padding:28px 20px;border:1px dashed var(--bd);background:#fff;text-align:center}
+.cart-sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);font-size:14px}
+.cart-sum b{font-size:19px}
+.qty{display:inline-flex;align-items:center}
+.qty button{width:28px;height:34px;border:1px solid var(--bd);background:#fff;cursor:pointer;
+  font:700 15px/1 var(--sans);color:var(--ink)}
+.qty button:hover{border-color:var(--amber);color:var(--amber)}
+.qty__in{width:56px !important;text-align:center;padding:6px 4px !important}
+.del{width:28px;height:28px;border:0;background:none;color:#93A0A6;cursor:pointer;font-size:15px}
+.del:hover{color:#C4453C}
+table.cart td{vertical-align:middle}
 /* маркированный список в текстовых страницах (политика ПДн): глобальный сброс убирает маркеры */
 .list{margin:8px 0 16px;padding-left:22px;list-style:disc}
 .list li{margin:5px 0}
