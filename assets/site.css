@@ -1,4 +1,4 @@
-/* УНГС site · v2.10 · 2026-12-03 · письмо без кириллицы в ссылке · assets/site.css */
+/* УНГС site · v2.11 · 2026-12-03 · количество партии, значок по позициям · assets/site.css */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -278,7 +278,9 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .qty button{width:28px;height:34px;border:1px solid var(--bd);background:#fff;cursor:pointer;
   font:700 15px/1 var(--sans);color:var(--ink)}
 .qty button:hover{border-color:var(--amber);color:var(--amber)}
-.qty__in{width:56px !important;text-align:center;padding:6px 4px !important}
+.qty__n{display:inline-block;min-width:56px;height:34px;line-height:34px;text-align:center;
+  border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);background:#fff;
+  font:700 14.5px/34px var(--sans);font-variant-numeric:tabular-nums}
 .del{width:28px;height:28px;border:0;background:none;color:#93A0A6;cursor:pointer;font-size:15px}
 .del:hover{color:#C4453C}
 table.cart td{vertical-align:middle}

@@ -278,6 +278,9 @@
   /* Заказ живёт в браузере (localStorage): до отправки на сервер ничего не уходит,
      человек может собрать список позиций и вернуться к нему позже. */
   var CART_KEY='ungs_cart';
+  /* Типовой заказ — партия, а не одна штука: из прайса кладём сразу 50 колец.
+     Дальше количество меняется кнопками − и + с шагом 1. */
+  var DEFAULT_QTY=50;
 
   function cartRead(){
     try{var a=JSON.parse(localStorage.getItem(CART_KEY)||'[]');return Array.isArray(a)?a:[]}
@@ -290,10 +293,10 @@
   }
   function cartCount(){return cartRead().reduce(function(n,it){return n+(it.q||0)},0)}
   function cartAdd(code,qty){
-    var list=cartRead(), found=null, i;
+    var list=cartRead(), found=null, i, add=(qty||DEFAULT_QTY);
     for(i=0;i<list.length;i++) if(list[i].c===code) found=list[i];
-    if(found) found.q=(found.q||0)+(qty||1);
-    else list.push({c:code,q:qty||1});
+    if(found) found.q=(found.q||0)+add;
+    else list.push({c:code,q:add});
     cartWrite(list);
     say(code+' — в заказе');
   }
@@ -307,15 +310,35 @@
     }
     cartWrite(list);
   }
+  /* Кнопка «Заказ» в шапке (и пункт мобильного меню) ведёт туда, где человек сейчас работает:
+     есть позиции — в корзину, пусто — в калькулятор. На самой корзине — к форме оформления,
+     чтобы не перезагружать страницу впустую. */
+  function updateOrderCta(){
+    var n=cartRead().length;
+    var here=location.pathname.split('/').pop()||'index.html';
+    $$('[data-order-cta]').forEach(function(a){
+      if(n>0){
+        a.setAttribute('href', here==='cart.html' ? '#form' : 'cart.html');
+        a.setAttribute('aria-label','В заказе '+n+' — перейти к оформлению');
+      } else {
+        a.setAttribute('href','order.html');
+        a.removeAttribute('aria-label');
+      }
+    });
+  }
+
   function cartBadge(){
-    var n=cartCount();
+    /* На значке — число позиций (строк в заказе), а не сумма штук:
+       1 кольцо × 50 и 2 кольцо × 100 — это две позиции, а не 150. */
+    var n=cartRead().length;
     $$('[data-cart-count]').forEach(function(el){
       el.textContent=n>99?'99+':String(n);
       if(n>0) el.removeAttribute('hidden'); else el.setAttribute('hidden','');
     });
     $$('[data-cart-link]').forEach(function(a){
-      a.setAttribute('aria-label','В заказе '+n+' позиций. Перейти к оформлению');
+      a.setAttribute('aria-label', n>0 ? 'В заказе '+n+' — перейти к оформлению' : 'Заказ пуст');
     });
+    updateOrderCta();
   }
   function cartSum(list){
     var sum=0, unknown=0;
@@ -331,7 +354,7 @@
     if(!btn) return;
     e.preventDefault();
     e.stopPropagation();   /* иначе клик всплывёт до строки и уведёт на страницу заказа */
-    cartAdd(btn.getAttribute('data-add'),1);
+    cartAdd(btn.getAttribute('data-add'));   /* количество по умолчанию — DEFAULT_QTY */
     btn.classList.add('is-added');
     setTimeout(function(){btn.classList.remove('is-added')},900);
   });
@@ -355,9 +378,9 @@
         '<td><a class="plink" href="order.html?size='+encodeURIComponent(it.c)+'">'+esc(it.c)+'</a></td>'+
         '<td class="r">'+((typeof p==='number')?money(p):'—')+'</td>'+
         '<td><span class="qty">'+
-          '<button type="button" data-dec="'+it.c+'" aria-label="Уменьшить количество">−</button>'+
-          '<input class="field qty__in" type="number" min="1" value="'+(it.q||1)+'" data-qty="'+it.c+'" aria-label="Количество '+it.c+'">'+
-          '<button type="button" data-inc="'+it.c+'" aria-label="Увеличить количество">+</button>'+
+          '<button type="button" data-dec="'+it.c+'" aria-label="Уменьшить количество '+it.c+'">−</button>'+
+          '<span class="qty__n" data-qty-n="'+it.c+'" aria-live="polite">'+(it.q||1)+'</span>'+
+          '<button type="button" data-inc="'+it.c+'" aria-label="Увеличить количество '+it.c+'">+</button>'+
         '</span></td>'+
         '<td class="r"><b>'+sum+'</b></td>'+
         '<td class="r"><button type="button" class="del" data-del="'+it.c+'" aria-label="Убрать '+it.c+'">✕</button></td>'+
@@ -388,12 +411,6 @@
       else cartSet(code,0);
     };
 
-    $$('[data-qty]',box).forEach(function(inp){
-      inp.addEventListener('change',function(){
-        var v=parseInt(inp.value,10)||1;
-        cartSet(inp.getAttribute('data-qty'),Math.max(1,v));
-      });
-    });
   }
 
   cartBadge();
