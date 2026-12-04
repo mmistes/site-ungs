@@ -123,6 +123,9 @@ def main() -> None:
             f'<link rel="prefetch" href="{href}">\n' for href in meta.get("prefetch", [])
         )
 
+        robots = meta.get("robots")
+        robots_tag = f'<meta name="robots" content="{robots}">\n' if robots else ""
+
         values = {
             **site,
             "title": meta["title"],
@@ -133,6 +136,7 @@ def main() -> None:
             "footer": footer,
             "content": body,
             "page_script": page_script,
+            "robots": robots_tag,
         }
         html = render(base, values, f"страница {meta['slug']}")
         target = SITE / meta["slug"]
