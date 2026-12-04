@@ -1,4 +1,4 @@
-/* УНГС site · v3.4 · 2026-12-05 · корзина: ввод, пресеты, возврат · assets/site.css */
+/* УНГС site · v3.5 · 2026-12-06 · меню, кольцо 404 с телом · assets/site.css */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -299,6 +299,8 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .e404__d{font-size:clamp(76px,17vw,168px);font-weight:700;line-height:.85;letter-spacing:-.04em;
   color:var(--ink);font-variant-numeric:tabular-nums}
 .e404__ring{width:clamp(76px,16vw,152px);height:auto;flex:0 0 auto;display:block}
+/* Штриховка тела кольца. Цвет задан атрибутом в SVG: внутри <pattern> стили из CSS
+   не применяются. #0B0F12 одинаков в обеих темах — контент сайта всегда светлый. */
 
 /* misc */
 .notice{border:1px solid var(--bd);background:#fff;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
