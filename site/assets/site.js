@@ -31,7 +31,32 @@
 
   /* menu */
   var burger=$('#burger'),mnav=$('#mnav');
-  if(burger&&mnav){burger.addEventListener('click',function(){mnav.classList.toggle('open')});}
+  if(burger&&mnav){
+    /* Меню не живёт само по себе: закрывается при прокрутке страницы, уходе курсора
+       из области меню и шапки, по Escape и по клику мимо. Иначе оно висит поверх
+       контента и мешает читать. */
+    var menuClose=function(){
+      if(!mnav.classList.contains('open')) return;
+      mnav.classList.remove('open');
+      burger.setAttribute('aria-expanded','false');
+    };
+    burger.setAttribute('aria-expanded','false');
+    burger.addEventListener('click',function(){
+      var open=mnav.classList.toggle('open');
+      burger.setAttribute('aria-expanded',open?'true':'false');
+    });
+    window.addEventListener('scroll',menuClose,{passive:true});
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') menuClose(); });
+    document.addEventListener('click',function(e){
+      if(!mnav.classList.contains('open')) return;
+      if(mnav.contains(e.target)||burger.contains(e.target)) return;
+      menuClose();
+    });
+    /* курсор ушёл с панели меню или из всей шапки — закрываем */
+    mnav.addEventListener('pointerleave',menuClose);
+    var hdr=document.querySelector('.hdr');
+    if(hdr) hdr.addEventListener('pointerleave',menuClose);
+  }
 
   /* ---------- плавная прокрутка: только якоря внутри страницы ---------- */
   /* scroll-behavior:smooth с html снят — иначе браузер анимирует восстановление

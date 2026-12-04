@@ -1,0 +1,12 @@
+# Единые переводы строк: сайт выкладывается на Linux
+* text=auto eol=lf
+
+*.woff2 binary
+*.woff binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.zip binary
