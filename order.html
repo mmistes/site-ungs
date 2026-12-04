@@ -1,4 +1,4 @@
-<!-- УНГС site · v2.11 · 2026-12-03 · партия по умолчанию 50, значок считает позиции, «Заказ» ведёт в корзину -->
+<!-- УНГС site · v3.4 · 2026-12-03 · ввод количества, кнопки 100/500/1000, возврат очистки -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,8 +7,38 @@
 <title>Калькулятор и заказ прокладок ГОСТ 28919-91 — расчёт с НДС 22% | УНГС</title>
 <meta name="description" content="Рассчитайте стоимость прокладок по ГОСТ 28919-91: цена за штуку, сумма, НДС 22%, доставка по России и ближнему зарубежью. Заявка на ungs74@mail.ru.">
 <link rel="canonical" href="https://ungs74.ru/order.html">
-<link rel="stylesheet" href="assets/fonts.css?v=v2.11">
-<link rel="stylesheet" href="assets/site.css?v=v2.11">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Уралнефтегазсервис">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Калькулятор и заказ прокладок ГОСТ 28919-91 — расчёт с НДС 22% | УНГС">
+<meta property="og:description" content="Рассчитайте стоимость прокладок по ГОСТ 28919-91: цена за штуку, сумма, НДС 22%, доставка по России и ближнему зарубежью. Заявка на ungs74@mail.ru.">
+<meta property="og:url" content="https://ungs74.ru/order.html">
+<meta property="og:image" content="https://ungs74.ru/assets/og/og-default.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="УНГС — прокладки по ГОСТ 28919-91, Челябинск">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  /* Тема выбирается до отрисовки: иначе на секунду мелькнёт не та. */
+  (function () {
+    try {
+      var saved = localStorage.getItem('ungs_theme');
+      var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+      var theme = saved || sys;
+      document.documentElement.setAttribute('data-theme', theme);
+      /* иконка в закладке меняется вместе с темой: золотая ночью, стальная днём */
+      var ico = document.getElementById('favicon-ico');
+      if (ico) ico.href = 'assets/icons/' + (theme === 'day' ? 'steel' : 'gold') + '.ico';
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'night');
+    }
+  })();
+</script>
+<link rel="icon" id="favicon-ico" href="assets/icons/gold.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/fonts.css?v=v3.4">
+<link rel="stylesheet" href="assets/site.css?v=v3.4">
 <link rel="prefetch" href="price.html">
 <link rel="prefetch" href="order.html">
 </head>
@@ -34,6 +64,7 @@
       <a class="hdr__call" href="tel:+79048195171" aria-label="Позвонить: +7 904 819-51-71"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.7 10.9c1.4 2.7 3.7 5 6.4 6.4l2.1-2.1c.3-.3.7-.4 1.1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.5 21 3 13.5 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1.1l-2.1 2.2Z" fill="currentColor"/></svg></a>
       <a class="btn btn--amber btn--sm" href="order.html" data-order-cta>Заказ</a>
       <button class="burger" id="burger" aria-label="Меню"><span></span></button>
+      <button class="theme-btn" type="button" data-theme-toggle aria-label="Сменить тему" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
   <div class="mnav" id="mnav">
@@ -44,6 +75,9 @@
     <a href="custom.html">По чертежам заказчика</a>
     <a href="order.html" data-order-cta>Заказ и расчёт</a>
     <a href="contacts.html">Контакты</a>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Сменить тему" aria-pressed="false">
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-theme-label>Ночная тема</span>
+    </button>
   </div>
 </header>
 
@@ -130,7 +164,7 @@
 <footer class="ftr">
   <div class="wrap ftr__top">
     <div>
-      <div class="logo" style="color:#fff">
+      <div class="logo" style="color:var(--shell-tx)">
         <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
         <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
       </div>
@@ -149,7 +183,12 @@
 </footer>
 
 <div id="toast"></div>
-<script src="assets/site.js?v=v2.11"></script>
+<div id="undo" class="undo" role="status" aria-live="polite" hidden>
+  <span class="undo__tx">Заказ очищен</span>
+  <button type="button" class="undo__btn" data-undo>Вернуть</button>
+  <button type="button" class="undo__x" data-undo-close aria-label="Закрыть уведомление">✕</button>
+</div>
+<script src="assets/site.js?v=v3.4"></script>
 <script>
   // селект «Обозначение» в форме заявки
   (function(){
