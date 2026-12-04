@@ -274,6 +274,88 @@
   });
 
 
+  /* ---------- тема: дневная (стальная) и ночная (золотая) ---------- */
+  /* Стартовую тему ставит маленький скрипт в <head>, здесь только переключение
+     и запоминание выбора. Системную тему слушаем, пока человек не выбрал сам. */
+  var THEME_KEY='ungs_theme';
+
+  function themeNow(){
+    return document.documentElement.getAttribute('data-theme')==='day'?'day':'night';
+  }
+  function themePaint(t){
+    document.documentElement.setAttribute('data-theme',t);
+    var ico=document.getElementById('favicon-ico');
+    if(ico) ico.href='assets/icons/'+(t==='day'?'steel':'gold')+'.ico';
+    $$('[data-theme-toggle]').forEach(function(btn){
+      var next=(t==='day')?'night':'day';
+      btn.setAttribute('aria-pressed', t==='day'?'true':'false');
+      btn.setAttribute('aria-label', next==='day'?'Включить дневную тему':'Включить ночную тему');
+      var label=btn.querySelector('[data-theme-label]');
+      if(label) label.textContent = (t==='day')?'Ночная тема':'Дневная тема';
+    });
+  }
+  function themeSet(t){
+    themePaint(t);
+    try{ localStorage.setItem(THEME_KEY,t); }catch(e){}
+  }
+
+  themePaint(themeNow());
+
+  document.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('[data-theme-toggle]'):null;
+    if(!btn) return;
+    e.preventDefault();
+    themeSet(themeNow()==='day'?'night':'day');
+  });
+
+  if(window.matchMedia){
+    var mq=window.matchMedia('(prefers-color-scheme: dark)');
+    var onSysChange=function(e){
+      var saved=null;
+      try{ saved=localStorage.getItem(THEME_KEY); }catch(err){}
+      if(!saved) themePaint(e.matches?'night':'day');
+    };
+    if(mq.addEventListener) mq.addEventListener('change',onSysChange);
+    else if(mq.addListener) mq.addListener(onSysChange);
+  }
+
+  /* ---------- отмена очистки заказа ---------- */
+  /* Очистка не должна быть необратимой: показываем уведомление на 10 секунд
+     с кнопкой «Вернуть». Закрыть можно крестиком, тогда заказ остаётся очищенным. */
+  var UNDO_MS=10000, undoBox=$('#undo'), undoTimer=null, undoSaved=null;
+
+  function undoHide(){
+    if(undoTimer){clearTimeout(undoTimer);undoTimer=null}
+    undoSaved=null;
+    if(undoBox){undoBox.classList.remove('show');undoBox.setAttribute('hidden','')}
+  }
+  function undoShow(list){
+    undoSaved=list.slice();
+    if(!undoBox) return;
+    undoBox.removeAttribute('hidden');
+    requestAnimationFrame(function(){undoBox.classList.add('show')});
+    if(undoTimer) clearTimeout(undoTimer);
+    undoTimer=setTimeout(undoHide,UNDO_MS);
+  }
+  function undoRestore(){
+    var saved=undoSaved||[], list=cartRead(), i, j;
+    for(i=0;i<saved.length;i++){
+      var found=null;
+      for(j=0;j<list.length;j++) if(list[j].c===saved[i].c) found=list[j];
+      if(found) found.q=(found.q||0)+(saved[i].q||0);
+      else list.push({c:saved[i].c,q:saved[i].q||1});
+    }
+    undoHide();
+    cartWrite(list);
+    say('Заказ возвращён');
+  }
+
+  document.addEventListener('click',function(e){
+    if(!e.target||!e.target.closest) return;
+    if(e.target.closest('[data-undo]')){e.preventDefault();undoRestore();return}
+    if(e.target.closest('[data-undo-close]')){e.preventDefault();undoHide();return}
+  });
+
   /* ---------- корзина ---------- */
   /* Заказ живёт в браузере (localStorage): до отправки на сервер ничего не уходит,
      человек может собрать список позиций и вернуться к нему позже. */
@@ -379,8 +461,15 @@
         '<td class="r">'+((typeof p==='number')?money(p):'—')+'</td>'+
         '<td><span class="qty">'+
           '<button type="button" data-dec="'+it.c+'" aria-label="Уменьшить количество '+it.c+'">−</button>'+
-          '<span class="qty__n" data-qty-n="'+it.c+'" aria-live="polite">'+(it.q||1)+'</span>'+
+          '<input class="field qty__in" type="number" min="1" step="1" inputmode="numeric" '+
+            'value="'+(it.q||1)+'" data-qty="'+it.c+'" aria-label="Количество '+it.c+'">'+
           '<button type="button" data-inc="'+it.c+'" aria-label="Увеличить количество '+it.c+'">+</button>'+
+        '</span>'+
+        '<span class="qty__presets">'+
+          [100,500,1000].map(function(v){
+            return '<button type="button" data-set="'+it.c+'" data-v="'+v+'" '+
+              'aria-label="Поставить '+v+' штук для '+it.c+'">'+v+'</button>';
+          }).join('')+
         '</span></td>'+
         '<td class="r"><b>'+sum+'</b></td>'+
         '<td class="r"><button type="button" class="del" data-del="'+it.c+'" aria-label="Убрать '+it.c+'">✕</button></td>'+
@@ -400,9 +489,19 @@
       '</div>';
 
     box.onclick=function(e){
-      var t2=e.target.closest('[data-inc],[data-dec],[data-del],[data-clear]');
+      var t2=e.target.closest('[data-inc],[data-dec],[data-del],[data-clear],[data-set]');
       if(!t2) return;
-      if(t2.hasAttribute('data-clear')){cartWrite([]);say('Заказ очищен');return}
+      if(t2.hasAttribute('data-clear')){
+        var before=cartRead();
+        cartWrite([]);
+        if(before.length) undoShow(before); else say('Заказ пуст');
+        return;
+      }
+      /* 100/500/1000 ставят количество, а не прибавляют — иначе непонятно, что произошло */
+      if(t2.hasAttribute('data-set')){
+        cartSet(t2.getAttribute('data-set'), parseInt(t2.getAttribute('data-v'),10)||1);
+        return;
+      }
       var code=t2.getAttribute('data-inc')||t2.getAttribute('data-dec')||t2.getAttribute('data-del');
       var cur=0;
       cartRead().forEach(function(it){if(it.c===code)cur=it.q||0});
@@ -411,6 +510,14 @@
       else cartSet(code,0);
     };
 
+    /* ручной ввод: срабатывает по Enter или когда ушли из поля */
+    $$('[data-qty]',box).forEach(function(inp){
+      inp.addEventListener('change',function(){
+        var v=parseInt(inp.value,10);
+        if(!isFinite(v)||v<1) v=1;
+        cartSet(inp.getAttribute('data-qty'),v);
+      });
+    });
   }
 
   cartBadge();
