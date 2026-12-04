@@ -6,7 +6,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-<link rel="canonical" href="{{domain}}{{path}}">
+{{robots}}<link rel="canonical" href="{{domain}}{{path}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{brand}}">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{domain}}{{path}}">
+<meta property="og:image" content="{{domain}}/assets/og/og-default.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="УНГС — прокладки по ГОСТ 28919-91, Челябинск">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  /* Тема выбирается до отрисовки: иначе на секунду мелькнёт не та. */
+  (function () {
+    try {
+      var saved = localStorage.getItem('ungs_theme');
+      var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+      var theme = saved || sys;
+      document.documentElement.setAttribute('data-theme', theme);
+      /* иконка в закладке меняется вместе с темой: золотая ночью, стальная днём */
+      var ico = document.getElementById('favicon-ico');
+      if (ico) ico.href = 'assets/icons/' + (theme === 'day' ? 'steel' : 'gold') + '.ico';
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'night');
+    }
+  })();
+</script>
+<link rel="icon" id="favicon-ico" href="assets/icons/gold.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fonts.css?v={{version}}">
 <link rel="stylesheet" href="assets/site.css?v={{version}}">
 {{prefetch}}</head>
@@ -19,6 +49,11 @@
 {{footer}}
 
 <div id="toast"></div>
+<div id="undo" class="undo" role="status" aria-live="polite" hidden>
+  <span class="undo__tx">Заказ очищен</span>
+  <button type="button" class="undo__btn" data-undo>Вернуть</button>
+  <button type="button" class="undo__x" data-undo-close aria-label="Закрыть уведомление">✕</button>
+</div>
 <script src="assets/site.js?v={{version}}"></script>
 {{page_script}}
 </body>
