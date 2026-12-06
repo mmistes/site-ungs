@@ -581,3 +581,33 @@
     });
   });
 })();
+
+/* Предзагрузка соседних страниц: только ПОСЛЕ полной загрузки страницы и
+   только в нормальной сети. Раньше это был <link rel="prefetch"> в head —
+   качал сразу и на медленном интернете отнимал полосу у CSS и шрифтов. */
+(function(){
+  'use strict';
+  function start(){
+    var m=document.querySelector('meta[name="x-prefetch"]');
+    if(!m) return;
+    var urls=(m.getAttribute('content')||'').split(/\s+/).filter(function(u){return u});
+    if(!urls.length) return;
+    var c=navigator.connection;
+    if(c){
+      if(c.saveData) return;                       // «экономия трафика» — не качаем лишнего
+      var et=c.effectiveType;
+      if(et==='slow-2g'||et==='2g'||et==='3g') return; // слабая сеть — тоже не качаем
+    }
+    urls.forEach(function(u){
+      var l=document.createElement('link');
+      l.rel='prefetch'; l.href=u;
+      document.head.appendChild(l);
+    });
+  }
+  function idle(fn){
+    if(window.requestIdleCallback) window.requestIdleCallback(fn, {timeout:4000});
+    else setTimeout(fn, 1600);
+  }
+  if(document.readyState==='complete') idle(start);
+  else window.addEventListener('load', function(){ idle(start); });
+})();

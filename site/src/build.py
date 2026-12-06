@@ -119,8 +119,14 @@ def main() -> None:
                 f'<a href="{meta["slug"]}">', f'<a href="{meta["slug"]}" aria-current="page">'
             )
 
-        prefetch = "".join(
-            f'<link rel="prefetch" href="{href}">\n' for href in meta.get("prefetch", [])
+        # Предзагрузку соседних страниц делает site.js — после полной загрузки страницы
+        # и только в нормальной сети. В HTML ставим только служебную заметку:
+        # <link rel="prefetch"> начинает качать страницы сразу после HTML и на медленном
+        # интернете отбирает полосу у CSS критического пути.
+        to_prefetch = meta.get("prefetch", [])
+        prefetch = (
+            f'<meta name="x-prefetch" content="{" ".join(to_prefetch)}">\n'
+            if to_prefetch else ""
         )
 
         robots = meta.get("robots")
