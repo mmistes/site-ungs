@@ -12,7 +12,7 @@
           <!-- тело кольца: на чертеже металл показывают косой штриховкой -->
           <pattern id="h404" class="e404__hatch" width="6" height="6"
                    patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#5C6B73" stroke-width="1" opacity=".35"/>
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--tx-3)" stroke-width="1" opacity=".35"/>
           </pattern>
         </defs>
         <g fill="none" stroke="var(--ink)" stroke-width="1.6">
@@ -22,8 +22,8 @@
           <path fill-rule="evenodd" fill="url(#h404)" stroke="var(--ink)" stroke-width="2"
                 d="M75 12 A63 63 0 1 1 74.9 12 Z M75 34 A41 41 0 1 0 75.1 34 Z"/>
           <!-- фаски: две волосяные линии у краёв стенки, намёк на скос -->
-          <circle cx="75" cy="75" r="60.5" stroke="#5C6B73" stroke-width="1" opacity=".35"/>
-          <circle cx="75" cy="75" r="43.5" stroke="#5C6B73" stroke-width="1" opacity=".35"/>
+          <circle cx="75" cy="75" r="60.5" stroke="var(--tx-3)" stroke-width="1" opacity=".35"/>
+          <circle cx="75" cy="75" r="43.5" stroke="var(--tx-3)" stroke-width="1" opacity=".35"/>
           <!-- средний диаметр Dср: размерная линия, а не материал -->
           <circle cx="75" cy="75" r="52" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="9 4 2 4"/>
         </g>

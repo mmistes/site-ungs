@@ -1,56 +1,105 @@
-/* УНГС site · v3.5 · 2026-12-06 · меню, кольцо 404 с телом · assets/site.css */
+/* УНГС site · v3.8 · 2026-12-06 · слабые устройства, hover тёмной кнопки, компактное мобильное меню */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
-  --ink:#0B0F12;--ink2:#12191E;--ink3:#1A232A;
-  --paper:#F1F3F4;--white:#fff;
-  --steel:#5C6B73;--steel2:#63707A;   /* надзаголовки: было #8C989E — 2,9:1 на белом, не проходило контраст */
-  --amber:#E8A33D;--amber2:#D5922F;--cyan:#5FB3C4;
-  --bd:#DDE3E6;--bd2:#EAEFF1;
-  /* Оболочка: шапка, обложка, подвал. В ночной теме тёмная, в дневной светлая.
-     Содержимое страницы (карточки, таблицы) остаётся светлым в обеих темах. */
-  --shell:#0B0F12;        /* фон оболочки */
-  --shell-2:#12191E;      /* второй фон: карточки на тёмном */
-  --shell-3:#0F161B;      /* фон чертежа */
-  --shell-line:#1E2A31;   /* линии оболочки */
-  --shell-line-2:#223038; /* линии внутри чертежа */
+  /* ---------- Оболочка: шапка, обложка, подвал, чертёжный лист ---------- */
+  --shell:#0A0E11;        /* фон оболочки */
+  --shell-2:#11171C;      /* второй фон: плашки на оболочке */
+  --shell-3:#0D1317;      /* фон чертежа */
+  --shell-line:#1C262C;   /* линии оболочки */
+  --shell-line-2:#212D34; /* линии внутри чертежа */
   --shell-line-3:#2A363D; /* рамки кнопок-иконок */
-  --shell-tx:#FFFFFF;     /* основной текст на оболочке */
-  --shell-tx-2:#C4CFD4;   /* меню и ссылки */
-  --shell-tx-3:#93A0A6;   /* приглушённый */
-  --shell-tx-4:#78868D;   /* самый тихий: подписи, надзаголовки */
-  --shell-hdr:rgba(11,15,18,.72);
-  --hero-line:rgba(95,179,196,.10);
-  --hero-line-2:rgba(95,179,196,.04);
-  --accent-soft:#FFF3E0;  /* подсветка строки прайса */
-  --accent-tx:#0B0F12;    /* текст на акцентном фоне */
+  --shell-tx:#F2F6F7;     /* основной текст на оболочке */
+  --shell-tx-2:#C2CDD2;   /* меню и ссылки */
+  --shell-tx-3:#9AA6AC;   /* приглушённый */
+  --shell-tx-4:#849298;   /* самый тихий: подписи, надзаголовки */
+  --shell-hdr:rgba(10,14,17,.72);
+  --hero-line:rgba(95,179,196,.11);
+  --hero-line-2:rgba(95,179,196,.045);
+
+  /* ---------- Содержимое: страница, карточки, таблицы, текст ---------- */
+  /* В ночной теме контент тоже тёмный: светлых «островов» посреди тёмного листа
+     больше нет. Карточки на шаг светлее страницы — иерархия читается без границ. */
+  --pg:#0E1418;    /* фон страницы и «бумажных» секций */
+  --sf:#141C21;    /* светлая секция, поля, плитки */
+  --sf-2:#101619;  /* шапка таблицы, вложенные плашки */
+  --sf-3:#1C262E;  /* карточка, таблица, «лист на столе» */
+  --tx-1:#E7EDEF;  /* основной текст */
+  --tx-2:#A9B7BD;  /* вторичный */
+  --tx-3:#87949B;  /* подписи, приглушённый */
+  --ln-1:#2A3741;  /* границы карточек, таблиц */
+  --ln-2:#1F2A32;  /* тонкие разделители внутри */
+
+  /* ---------- Панель-акцент: расчёт заказа, тост, «тёмная» кнопка ---------- */
+  --pn:#1E2930;--pn-tx:#F2F6F7;--pn-tx-2:#93A0A6;--pn-ln:#2B3A44;--pn-accent:#E8A33D;
+
+  /* ---------- Статусы: наличие, под заказ, успех, ошибка ---------- */
+  --ok-bg:#102A1E;--ok-tx:#63D19A;--ok-ln:#1D4531;--ok-solid:#2E9E6B;
+  --warn-bg:#2A2113;--warn-tx:#E8B96B;--warn-ln:#4A3A1D;
+  --err-bg:#2A1614;--err-tx:#F09186;--err-ln:#4A2521;--err-solid:#C4453C;
+
+  /* ---------- Акцент ---------- */
+  --amber:#E8A33D;--amber2:#F0B45A;--accent-tx:#0A0E11;--accent-soft:#1C242B;
+  --cyan:#63BDD0;
+  --dwg-note:#849298;   /* подписи на чертеже */
+
+  /* Знак УНГС — тот же в обеих темах: это марка, а не элемент оформления. */
+  --mark-bg:#12191E;--mark-line:#E8A33D;--mark-tx:#FFFFFF;
+
+  /* Старые имена оставлены как ссылки на новые токены: по ним работает разметка
+     страниц (кольцо 404, секции). Новый код пишем на --tx-*, --sf-*, --ln-*. */
+  --ink:var(--tx-1);--ink2:var(--sf-2);--ink3:var(--sf-3);
+  --paper:var(--pg);--white:var(--sf);
+  --steel:var(--tx-2);--steel2:var(--tx-3);
+  --bd:var(--ln-1);--bd2:var(--ln-2);
+
   --sans:'PT Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'Consolas',monospace;
   --hdr-h:68px;                     /* высота шапки: один токен для всей геометрии */
 }
 
-/* ---------- Тема: стальная (дневная) ---------- */
+/* ---------- Тема: дневная (бумага) ---------- */
 /* Ночная — значения в :root выше. Здесь только то, что отличается.
-   Содержимое страницы светлое в обеих темах, поэтому его цвета не переопределяются. */
+   Дневная не белая: страница — серый «стол», карточки — светлый лист, обложка —
+   тонкая бумага с видимой сеткой. Акцент — охряной: на сером фоне золото
+   приходится делать глубже, иначе оно не читается. */
 :root[data-theme="day"]{
-  --shell:#FFFFFF;
-  --shell-2:#F1F3F4;
-  --shell-3:#F7F9FA;
-  --shell-line:#DDE3E6;
-  --shell-line-2:#E4EAED;
-  --shell-line-3:#C8D2D7;
+  --shell:#F1F4F4;      /* лист бумаги: светлее стола, на нём лежит сетка */
+  --shell-2:#E7EBEC;
+  --shell-3:#F8FAFA;    /* поле чертежа — ещё светлее обложки */
+  --shell-line:#C6D2D6;
+  --shell-line-2:#C9D4D8;
+  --shell-line-3:#AEBCC2;
   --shell-tx:#0B0F12;
-  --shell-tx-2:#42545E;
-  --shell-tx-3:#5C6B73;
-  --shell-tx-4:#6B787F;
-  --shell-hdr:rgba(255,255,255,.82);
-  --hero-line:rgba(70,110,125,.10);
-  --hero-line-2:rgba(70,110,125,.04);
-  --accent-soft:#E8EEF1;
-  --amber:#3F5560;      /* стальной акцент вместо янтарного */
-  --amber2:#2F4550;
+  --shell-tx-2:#2F424B;
+  --shell-tx-3:#4A5B63;
+  --shell-tx-4:#5D6D75;
+  --shell-hdr:rgba(241,244,244,.9);
+  --hero-line:rgba(22,64,80,.15);
+  --hero-line-2:rgba(22,64,80,.06);
+
+  --pg:#DAE0E2;    /* «стол»: на нём лежат листы */
+  --sf:#E9EDEE;    /* светлая секция */
+  --sf-2:#E0E6E8;  /* шапка таблицы */
+  --sf-3:#F7F9F9;  /* карточка, таблица, поле */
+  --tx-1:#0B0F12;
+  --tx-2:#44555D;
+  --tx-3:#55646B;
+  --ln-1:#C2CDD1;
+  --ln-2:#D3DCDF;
+
+  --pn:#0F1A20;--pn-tx:#F2F6F7;--pn-tx-2:#9FB0B8;--pn-ln:#243440;--pn-accent:#E9A94A;
+
+  --ok-bg:#E9F4EE;--ok-tx:#1B6340;--ok-ln:#C6E3D5;--ok-solid:#2E9E6B;
+  --warn-bg:#F8F1E2;--warn-tx:#7E5310;--warn-ln:#E7D6B6;
+  --err-bg:#FAEFEE;--err-tx:#8E332B;--err-ln:#E8D2CF;--err-solid:#C4453C;
+
+  --amber:#8F5310;    /* охряной акцент: на бумаге стальной был «офисным» */
+  --amber2:#7A460D;
   --accent-tx:#FFFFFF;
-  --cyan:#3B6C79;
+  --accent-soft:#E4EAEC;
+  --cyan:#2C6675;
+  --dwg-note:#5C6D75;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -81,28 +130,37 @@ ul{margin:0;padding:0;list-style:none}
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel2)}
 .sec--dark .eyebrow{color:var(--shell-tx-4)}
 .muted{color:var(--steel)}
-.lead{font-size:16.5px;color:#39454C;max-width:70ch}
+.lead{font-size:16.5px;color:var(--tx-2);max-width:70ch}
 .sec--dark .lead,.sec--dark .muted{color:var(--shell-tx-3)}
 .mono{font-family:var(--mono)}
 .num{font-variant-numeric:tabular-nums}
 .hr{height:1px;background:var(--bd);border:0;margin:0}
 
 /* Чертёж и логотип: цвета заданы атрибутами в разметке, поэтому переопределяем
-   их из CSS — правила сильнее атрибутов. В дневной теме голубой и янтарный
-   заменяются на более тёмные, иначе на светлом фоне не читаются. */
+   их из CSS — правила сильнее атрибутов. Внутри SVG стили работают, в том числе
+   в <pattern>: штриховка тоже слушается темы. */
 [stroke="#5FB3C4"]{stroke:var(--cyan)}
+[fill="#5FB3C4"]{fill:var(--cyan)}
 [stroke="#E8A33D"]{stroke:var(--amber)}
 [fill="#E8A33D"]{fill:var(--amber)}
+/* контурные значки на карточках и тело кольца 404 нарисованы «чернилами» контента */
+[stroke="#0B0F12"]{stroke:var(--tx-1)}
+[fill="#0B0F12"]{fill:var(--tx-1)}
+/* подписи на чертеже */
+[fill="#6E7C83"]{fill:var(--dwg-note)}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:700 14px/1 var(--sans),sans-serif;padding:14px 22px;cursor:pointer;border:1px solid transparent;transition:background-color .18s,color .18s,border-color .18s;text-align:center}
 .btn--sm{padding:10px 16px;font-size:13px}
 .btn--amber{background:var(--amber);color:var(--accent-tx)}
 .btn--amber:hover{background:var(--amber2)}
-.btn--dark{background:var(--ink);color:#fff}
-.btn--dark:hover{background:var(--ink3)}
-.btn--line{border-color:#C8D2D7;background:#fff;color:var(--ink)}
-.btn--line:hover{border-color:var(--ink)}
+.btn--dark{background:var(--pn);color:var(--pn-tx)}
+/* Панели остаются тёмными в обеих темах (SITE-33), значит и hover тёмной кнопки
+   обязан быть тёмным. --sf-3 в дневной теме светлый лист: белый текст на нём
+   исчезал. Тёмно-серый --pn-ln работает в обеих темах, текст остаётся читаемым. */
+.btn--dark:hover{background:var(--pn-ln)}
+.btn--line{border-color:var(--ln-1);background:var(--sf);color:var(--tx-1)}
+.btn--line:hover{border-color:var(--tx-1)}
 .btn--ghost{border-color:var(--shell-line-3);color:var(--shell-tx)}
 .btn--ghost:hover{border-color:var(--amber);color:var(--amber)}
 
@@ -141,7 +199,7 @@ ul{margin:0;padding:0;list-style:none}
 [data-theme="day"] .theme-btn .i-sun{display:none}
 @media(max-width:959px){.hdr__act .theme-btn{display:none}}
 .mnav .theme-btn{display:none;width:100%;height:auto;justify-content:flex-start;gap:10px;
-  padding:13px 20px;border:0;border-bottom:1px solid var(--shell-line);font-size:15px;color:var(--shell-tx-2)}
+  padding:10px 16px;border:0;border-bottom:1px solid var(--shell-line);font-size:14px;color:var(--shell-tx-2)}
 @media(max-width:959px){.mnav .theme-btn{display:flex}}
 .hdr__tel{display:none;font-size:14px;font-weight:700;color:var(--shell-tx);font-variant-numeric:tabular-nums}
 .hdr__tel:hover{color:var(--amber)}
@@ -155,10 +213,14 @@ ul{margin:0;padding:0;list-style:none}
 @media(max-width:560px){.logo span{display:none};.logo svg{width:38px;height:38px;flex:0 0 38px}}
 .burger{display:grid;place-items:center;width:40px;height:40px;background:none;border:1px solid var(--shell-line-3);color:var(--shell-tx);cursor:pointer}
 .burger span{display:block;width:16px;height:1.5px;background:var(--shell-tx);box-shadow:0 -5px 0 var(--shell-tx),0 5px 0 var(--shell-tx)}
-/* мобильное меню — выпадающая панель под шапкой: высота шапки остаётся 68 px */
-.mnav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--shell)}
+/* мобильное меню — выпадающая панель под шапкой: высота шапки остаётся 68 px.
+   Компактные строки и высота не больше половины экрана (SITE-38): на слабых
+   телефонах панель не должна закрывать весь контент. Прокрутка внутри панели
+   не двигает страницу — закрытию по скроллу (SITE-29) не мешает. */
+.mnav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--shell);
+  max-height:50vh;overflow-y:auto;box-shadow:0 12px 26px rgba(0,0,0,.22)}
 .mnav.open{display:block}
-.mnav a{display:block;padding:13px 20px;border-bottom:1px solid var(--shell-line);color:var(--shell-tx-2);font-size:15px}
+.mnav a{display:block;padding:10px 16px;border-bottom:1px solid var(--shell-line);color:var(--shell-tx-2);font-size:14px;line-height:1.3}
 .mnav a[aria-current]{color:var(--shell-tx);background:var(--shell-2);box-shadow:inset 3px 0 0 var(--amber)}
 .mnav a:last-child{color:var(--amber)}
 
@@ -168,7 +230,7 @@ ul{margin:0;padding:0;list-style:none}
 .hero,.pagehead{margin-top:calc(-1 * var(--hdr-h));padding-top:var(--hdr-h)}
 
 /* hero */
-.hero{position:relative;background:var(--shell);color:var(--shell-tx);overflow:hidden}
+.hero{position:relative;background:var(--shell);color:var(--shell-tx);overflow:hidden;box-shadow:inset 0 -1px 0 var(--shell-line)}
 .hero__bg{position:absolute;inset:0;background-image:
   linear-gradient(to right,var(--hero-line) 1px,transparent 1px),
   linear-gradient(to bottom,var(--hero-line) 1px,transparent 1px),
@@ -185,7 +247,7 @@ ul{margin:0;padding:0;list-style:none}
 .hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 
 /* pagehead — обложка дочерних страниц: тот же каркас, что у hero главной */
-.pagehead{position:relative;background:var(--shell);color:var(--shell-tx);overflow:hidden}
+.pagehead{position:relative;background:var(--shell);color:var(--shell-tx);overflow:hidden;box-shadow:inset 0 -1px 0 var(--shell-line)}
 .pagehead__in{position:relative;padding-block:44px 48px}
 .pagehead h1{margin:0;max-width:26ch}
 .pagehead .eyebrow{margin:0 0 8px;color:var(--shell-tx-4)}
@@ -213,28 +275,31 @@ ul{margin:0;padding:0;list-style:none}
 
 /* cards & grids */
 .grid{display:grid;gap:14px}
-.card{background:#fff;border:1px solid var(--bd);padding:20px}
+/* Карточка — «лист на столе»: на светлой секции чуть темнее её, на тёмной — чуть светлее.
+   Один токен --sf-3 даёт этот сдвиг в обе стороны, поэтому карточка читается
+   и на белой полосе, и на серой, и в ночной теме. */
+.card{background:var(--sf-3);border:1px solid var(--ln-1);padding:20px}
 .card--pad{padding:24px}
 .card h3{margin-bottom:6px}
 .card__ico{color:var(--cyan)}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:400;padding:3px 8px;white-space:nowrap;border:1px solid}
-.tag--in{background:#EAF5EF;color:#1F6B45;border-color:#CFE7DA}
-.tag--order{background:#FAF2E3;color:#8A5B10;border-color:#EEDCBB}
-.tag--stock{background:#EAF5EF;color:#1F6B45;border-color:#CFE7DA}
+.tag--in{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-ln)}
+.tag--order{background:var(--warn-bg);color:var(--warn-tx);border-color:var(--warn-ln)}
+.tag--stock{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-ln)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--bd);background:#fff;padding:7px 11px;font-size:13.5px;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer}
-.chip:hover{border-color:var(--ink)}
+.chip{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--ln-1);background:var(--sf);padding:7px 11px;font-size:13.5px;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer}
+.chip:hover{border-color:var(--amber)}
 .chip b{font-weight:700;font-variant-numeric:tabular-nums}
 .chip span{font-size:12px;color:var(--steel)}
 .chip--ask{flex-direction:column;align-items:flex-start;gap:2px}
 .chip__ask{color:var(--amber) !important}
 
 /* tables */
-.tw{overflow-x:auto;border:1px solid var(--bd);background:#fff}
+.tw{overflow-x:auto;border:1px solid var(--ln-1);background:var(--sf-3)}
 table.dim{width:100%;border-collapse:collapse;min-width:660px}
-table.dim th{font:400 12px/1 var(--sans),sans-serif;color:var(--steel);text-align:left;padding:11px 14px;background:#EDF1F3;border-bottom:1px solid #DAE1E4;white-space:nowrap}
-table.dim td{padding:11px 14px;border-bottom:1px solid #EDF1F3;font-size:14.5px;font-variant-numeric:tabular-nums}
-table.dim tbody tr:hover{background:#F7FAFB}
+table.dim th{font:400 12px/1 var(--sans),sans-serif;color:var(--tx-2);text-align:left;padding:11px 14px;background:var(--sf-2);border-bottom:1px solid var(--ln-1);white-space:nowrap}
+table.dim td{padding:11px 14px;border-bottom:1px solid var(--ln-2);font-size:14.5px;font-variant-numeric:tabular-nums}
+table.dim tbody tr:hover{background:var(--sf-3)}
 /* Строка прайса целиком ведёт на заказ. Ссылка есть в первой ячейке — она работает
    без JS и с клавиатуры; остальная площадь строки перехватывается в site.js.
    Подсветка намеренно заметная: тёплый фон + оранжевая полоса слева + подчёркнутое
@@ -259,18 +324,18 @@ table.dim tr.hide{display:none}
 
 /* price toolbar */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.seg{display:inline-flex;border:1px solid var(--bd);background:#fff}
+.seg{display:inline-flex;border:1px solid var(--ln-1);background:var(--sf)}
 .seg button{font:400 13px var(--sans);padding:8px 14px;background:none;border:0;cursor:pointer;color:var(--steel)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button[aria-pressed="true"]{background:var(--pn);color:var(--pn-tx)}
 .search{flex:1;min-width:180px}
-.field{width:100%;border:1px solid #D6DEE2;background:#fff;padding:11px 13px;font:400 14.5px var(--sans);color:var(--ink);outline:none}
-.field:focus{border-color:var(--ink)}
+.field{width:100%;border:1px solid var(--ln-1);background:var(--sf);padding:11px 13px;font:400 14.5px var(--sans);color:var(--tx-1);outline:none}
+.field:focus{border-color:var(--tx-1)}
 .label{display:block;font:400 12px var(--sans);color:var(--steel);margin-bottom:5px}
 select.field{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235C6B73' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:32px}
 
 /* steps */
 .steps{display:grid;gap:12px}
-.step{position:relative;background:#fff;border:1px solid var(--bd);padding:20px 20px 18px}
+.step{position:relative;background:var(--sf-3);border:1px solid var(--ln-1);padding:20px 20px 18px}
 .step__n{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.12em}
 .step h3{margin:6px 0 6px}
 .step p{margin:0;font-size:13.8px;color:var(--steel)}
@@ -279,10 +344,10 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 
 /* calc */
 .calc{display:grid;gap:14px}
-.out{background:var(--ink);color:#fff;padding:22px}
-.out__row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #1E2A31;font-size:14px}
-.out__row span:first-child{color:#93A0A6}
-.out__total{margin-top:16px;font-size:30px;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums}
+.out{background:var(--pn);color:var(--pn-tx);padding:22px;border:1px solid var(--pn-ln)}
+.out__row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--pn-ln);font-size:14px}
+.out__row span:first-child{color:var(--pn-tx-2)}
+.out__total{margin-top:16px;font-size:30px;font-weight:700;color:var(--pn-accent);font-variant-numeric:tabular-nums}
 .note{font-size:12.5px;color:var(--steel)}
 
 /* footer */
@@ -297,13 +362,13 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 /* страница 404: «4 · кольцо · 4» — ноль заменён прокладкой с чертежа */
 .e404{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,22px);margin-top:10px}
 .e404__d{font-size:clamp(76px,17vw,168px);font-weight:700;line-height:.85;letter-spacing:-.04em;
-  color:var(--ink);font-variant-numeric:tabular-nums}
+  color:var(--tx-1);font-variant-numeric:tabular-nums}
 .e404__ring{width:clamp(76px,16vw,152px);height:auto;flex:0 0 auto;display:block}
-/* Штриховка тела кольца. Цвет задан атрибутом в SVG: внутри <pattern> стили из CSS
-   не применяются. #0B0F12 одинаков в обеих темах — контент сайта всегда светлый. */
+/* Кольцо нарисовано атрибутами #0B0F12; они переопределены на --tx-1 в блоке
+   «Чертёж и логотип». Поэтому кольцо видно и на тёмном контенте ночной темы. */
 
 /* misc */
-.notice{border:1px solid var(--bd);background:#fff;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.notice{border:1px solid var(--ln-1);background:var(--sf-3);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .faq{border-top:1px solid var(--bd)}
 .faq details{border-bottom:1px solid var(--bd);padding:14px 0}
 .faq summary{cursor:pointer;font-weight:400;list-style:none;display:flex;justify-content:space-between;gap:12px}
@@ -315,36 +380,36 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .form-out.show{display:block}
 .form-out pre{white-space:pre-wrap;font:400 12.5px/1.55 var(--mono);margin:0 0 10px}
 /* ответ формы: успех и ошибка */
-.form-out--ok{background:#F1FAF6;border-color:#BFE5D5;border-left:3px solid #2E9E6B}
-.form-out--err{background:#FDF2F1;border-color:#F0D3D0;border-left:3px solid #C4453C}
+.form-out--ok{background:var(--ok-bg);border-color:var(--ok-ln);border-left:3px solid var(--ok-solid)}
+.form-out--err{background:var(--err-bg);border-color:var(--err-ln);border-left:3px solid var(--err-solid)}
 .form-out__t{font-weight:700;font-size:15px}
 /* ловушка для ботов: поле есть в разметке, но человек его не видит и не может заполнить */
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 /* согласие на обработку данных */
-.consent{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13px;color:#5C6B73;cursor:pointer;line-height:1.45}
+.consent{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13px;color:var(--tx-2);cursor:pointer;line-height:1.45}
 .consent input{margin-top:3px;flex:0 0 auto}
-.consent a{color:#43525A;border-bottom:1px solid var(--bd)}
-.consent a:hover{color:var(--ink);border-bottom-color:var(--amber)}
+.consent a{color:var(--tx-1);border-bottom:1px solid var(--ln-1)}
+.consent a:hover{color:var(--amber);border-bottom-color:var(--amber)}
 
 /* ---------- корзина ---------- */
 .hdr__cart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
   border:1px solid var(--shell-line-3);color:var(--shell-tx);flex:0 0 auto}
 .hdr__cart:hover,.hdr__cart:focus-visible{border-color:var(--amber);color:var(--amber)}
 .hdr__cart-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;
-  background:var(--amber);color:var(--ink);font:700 11px/18px var(--sans);text-align:center}
-.add{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--bd);
-  background:#fff;color:var(--ink);cursor:pointer;font:700 15px/1 var(--sans);
+  background:var(--amber);color:var(--accent-tx);font:700 11px/18px var(--sans);text-align:center}
+.add{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--ln-1);
+  background:var(--sf);color:var(--tx-1);cursor:pointer;font:700 15px/1 var(--sans);
   transition:background-color .15s,border-color .15s,color .15s}
 .add:hover,.add:focus-visible{border-color:var(--amber);color:var(--amber)}
-.add.is-added{background:#2E9E6B;border-color:#2E9E6B;color:#fff}
+.add.is-added{background:var(--ok-solid);border-color:var(--ok-solid);color:#fff}
 .chip-wrap{display:inline-flex;align-items:stretch;gap:6px}
-.cart-empty{padding:28px 20px;border:1px dashed var(--bd);background:#fff;text-align:center}
+.cart-empty{padding:28px 20px;border:1px dashed var(--ln-1);background:var(--sf);text-align:center}
 .cart-sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
-  margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);font-size:14px}
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--ln-1);font-size:14px}
 .cart-sum b{font-size:19px}
 .qty{display:inline-flex;align-items:center}
-.qty button{width:28px;height:34px;border:1px solid var(--bd);background:#fff;cursor:pointer;
-  font:700 15px/1 var(--sans);color:var(--ink)}
+.qty button{width:28px;height:34px;border:1px solid var(--ln-1);background:var(--sf);cursor:pointer;
+  font:700 15px/1 var(--sans);color:var(--tx-1)}
 .qty button:hover{border-color:var(--amber);color:var(--amber)}
 .qty__in{width:64px !important;text-align:center;padding:8px 6px !important;font:700 14.5px var(--sans) !important;
   font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
@@ -352,21 +417,21 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .qty__in::-webkit-outer-spin-button,.qty__in::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0}
 /* быстрые кнопки: ставят количество сразу */
 .qty__presets{display:flex;gap:4px;margin-top:6px}
-.qty__presets button{border:1px solid var(--bd);background:#fff;color:var(--steel);cursor:pointer;
+.qty__presets button{border:1px solid var(--ln-1);background:var(--sf);color:var(--tx-2);cursor:pointer;
   font:400 11px/1 var(--mono);padding:4px 6px;transition:border-color .15s,color .15s}
 .qty__presets button:hover,.qty__presets button:focus-visible{border-color:var(--amber);color:var(--amber)}
-.del{width:28px;height:28px;border:0;background:none;color:#93A0A6;cursor:pointer;font-size:15px}
-.del:hover{color:#C4453C}
+.del{width:28px;height:28px;border:0;background:none;color:var(--tx-3);cursor:pointer;font-size:15px}
+.del:hover{color:var(--err-solid)}
 table.cart td{vertical-align:middle}
 /* маркированный список в текстовых страницах (политика ПДн): глобальный сброс убирает маркеры */
 .list{margin:8px 0 16px;padding-left:22px;list-style:disc}
 .list li{margin:5px 0}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:#fff;padding:10px 16px;font-size:13px;display:none;z-index:60}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--pn);color:var(--pn-tx);padding:10px 16px;font-size:13px;display:none;z-index:60}
 #toast.show{display:block}
 /* Уведомление об очистке заказа: живёт 10 секунд, можно вернуть или закрыть */
 .undo{position:fixed;left:50%;bottom:24px;z-index:70;display:flex;align-items:center;gap:12px;
-  max-width:calc(100% - 32px);padding:10px 10px 10px 16px;background:#1A232A;color:#fff;
-  border:1px solid rgba(255,255,255,.14);
+  max-width:calc(100% - 32px);padding:10px 10px 10px 16px;background:var(--pn);color:var(--pn-tx);
+  border:1px solid var(--pn-ln);
   box-shadow:0 10px 28px rgba(0,0,0,.35);opacity:0;transform:translate(-50%,16px);
   transition:opacity .18s ease,transform .18s ease;pointer-events:none}
 .undo.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -374,16 +439,16 @@ table.cart td{vertical-align:middle}
 .undo__btn{border:0;background:var(--amber);color:var(--accent-tx);cursor:pointer;
   font:700 13px/1 var(--sans);padding:9px 13px;white-space:nowrap}
 .undo__btn:hover{background:var(--amber2)}
-.undo__x{border:0;background:none;color:var(--shell-tx-3);cursor:pointer;font-size:14px;padding:6px 8px;line-height:1}
-.undo__x:hover{color:#fff}
+.undo__x{border:0;background:none;color:var(--pn-tx-2);cursor:pointer;font-size:14px;padding:6px 8px;line-height:1}
+.undo__x:hover{color:var(--pn-tx)}
 
 @media(min-width:640px){
   .grid--2{grid-template-columns:1fr 1fr}
   .grid--3{grid-template-columns:repeat(3,1fr)}
   .grid--4{grid-template-columns:repeat(4,1fr)}
   .steps{grid-template-columns:1fr 1fr}
-  .facts{grid-template-columns:repeat(4,1fr);border-bottom:1px solid #223038}
-  .facts div{border-bottom:0;border-right:1px solid #223038;padding:18px 16px}
+  .facts{grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--shell-line-2)}
+  .facts div{border-bottom:0;border-right:1px solid var(--shell-line-2);padding:18px 16px}
   .ftr__cols{grid-template-columns:repeat(3,1fr)}
   .calc{grid-template-columns:1.05fr .95fr;align-items:start}
 }
