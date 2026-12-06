@@ -1,4 +1,4 @@
-<!-- УНГС site · v3.5 · 2026-12-03 · меню закрывается само, кольцо на 404 с телом -->
+<!-- УНГС site · v3.8 · 2026-12-06 · hover тёмной кнопки тёмно-серый, мобильное меню компактное и не выше половины экрана -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -38,15 +38,16 @@
 </script>
 <link rel="icon" id="favicon-ico" href="assets/icons/gold.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/fonts.css?v=v3.5">
-<link rel="stylesheet" href="assets/site.css?v=v3.5">
+<link rel="stylesheet" href="assets/fonts.css?v=v3.8">
+<link rel="stylesheet" href="assets/site.css?v=v3.8">
+<link rel="preload" href="assets/site.js?v=v3.8" as="script">
 </head>
 <body>
 
 <header class="hdr">
   <div class="wrap hdr__in">
     <a class="logo" href="index.html">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
       <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
     </a>
     <nav class="nav">
@@ -93,7 +94,7 @@
           <!-- тело кольца: на чертеже металл показывают косой штриховкой -->
           <pattern id="h404" class="e404__hatch" width="6" height="6"
                    patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#5C6B73" stroke-width="1" opacity=".35"/>
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--tx-3)" stroke-width="1" opacity=".35"/>
           </pattern>
         </defs>
         <g fill="none" stroke="var(--ink)" stroke-width="1.6">
@@ -103,8 +104,8 @@
           <path fill-rule="evenodd" fill="url(#h404)" stroke="var(--ink)" stroke-width="2"
                 d="M75 12 A63 63 0 1 1 74.9 12 Z M75 34 A41 41 0 1 0 75.1 34 Z"/>
           <!-- фаски: две волосяные линии у краёв стенки, намёк на скос -->
-          <circle cx="75" cy="75" r="60.5" stroke="#5C6B73" stroke-width="1" opacity=".35"/>
-          <circle cx="75" cy="75" r="43.5" stroke="#5C6B73" stroke-width="1" opacity=".35"/>
+          <circle cx="75" cy="75" r="60.5" stroke="var(--tx-3)" stroke-width="1" opacity=".35"/>
+          <circle cx="75" cy="75" r="43.5" stroke="var(--tx-3)" stroke-width="1" opacity=".35"/>
           <!-- средний диаметр Dср: размерная линия, а не материал -->
           <circle cx="75" cy="75" r="52" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="9 4 2 4"/>
         </g>
@@ -138,7 +139,7 @@
   <div class="wrap ftr__top">
     <div>
       <div class="logo" style="color:var(--shell-tx)">
-        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
         <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
       </div>
       <div style="margin-top:12px;line-height:1.7">ООО «Уралнефтегазсервис» (УНГС)<br>ИНН 7449106887 · КПП 744901001 · ОГРН 1127449000161<br>454046, Челябинск, ул. Барбюса, 269, 1а<br>454010, Челябинск, ул. Пограничная, 4</div>
@@ -161,7 +162,7 @@
   <button type="button" class="undo__btn" data-undo>Вернуть</button>
   <button type="button" class="undo__x" data-undo-close aria-label="Закрыть уведомление">✕</button>
 </div>
-<script src="assets/site.js?v=v3.5"></script>
+<script src="assets/site.js?v=v3.8"></script>
 
 </body>
 </html>

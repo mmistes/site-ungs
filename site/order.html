@@ -1,4 +1,4 @@
-<!-- УНГС site · v3.5 · 2026-12-03 · меню закрывается само, кольцо на 404 с телом -->
+<!-- УНГС site · v3.8 · 2026-12-06 · hover тёмной кнопки тёмно-серый, мобильное меню компактное и не выше половины экрана -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -37,17 +37,17 @@
 </script>
 <link rel="icon" id="favicon-ico" href="assets/icons/gold.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/fonts.css?v=v3.5">
-<link rel="stylesheet" href="assets/site.css?v=v3.5">
-<link rel="prefetch" href="price.html">
-<link rel="prefetch" href="order.html">
+<link rel="stylesheet" href="assets/fonts.css?v=v3.8">
+<link rel="stylesheet" href="assets/site.css?v=v3.8">
+<link rel="preload" href="assets/site.js?v=v3.8" as="script">
+<meta name="x-prefetch" content="price.html order.html">
 </head>
 <body>
 
 <header class="hdr">
   <div class="wrap hdr__in">
     <a class="logo" href="index.html">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
       <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
     </a>
     <nav class="nav">
@@ -122,7 +122,7 @@
       <div class="out__row"><span>Доставка (ориентировочно)</span><span id="oShip">—</span></div>
       <div class="out__row"><span>Срок</span><span id="oDays">—</span></div>
       <div class="out__total" id="oTotal">—</div>
-      <p class="note" style="color:#6C7A80;margin-top:14px">Расчёт предварительный и не является публичной офертой. Точную стоимость подтверждает менеджер в КП.</p>
+      <p class="note" style="color:var(--tx-3);margin-top:14px">Расчёт предварительный и не является публичной офертой. Точную стоимость подтверждает менеджер в КП.</p>
     </div>
   </div>
 </section>
@@ -134,7 +134,7 @@
       <p class="muted" style="margin-top:8px;font-size:14.5px">Заполните форму — откроется письмо на ungs74@mail.ru с готовым текстом заказа. Если почтовая программа не открылась, скопируйте текст и отправьте вручную.</p>
       <div class="card" style="margin-top:16px;padding:16px">
         <div class="note">Оплата и документы</div>
-        <ul style="margin-top:6px;font-size:14px;color:#39454C">
+        <ul style="margin-top:6px;font-size:14px;color:var(--tx-2)">
           <li>— цены с НДС 22%</li>
           <li>— договор с юрлицами и ИП, счёт на оплату</li>
           <li>— УПД и паспорт качества на партию</li>
@@ -165,7 +165,7 @@
   <div class="wrap ftr__top">
     <div>
       <div class="logo" style="color:var(--shell-tx)">
-        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
         <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
       </div>
       <div style="margin-top:12px;line-height:1.7">ООО «Уралнефтегазсервис» (УНГС)<br>ИНН 7449106887 · КПП 744901001 · ОГРН 1127449000161<br>454046, Челябинск, ул. Барбюса, 269, 1а<br>454010, Челябинск, ул. Пограничная, 4</div>
@@ -188,7 +188,7 @@
   <button type="button" class="undo__btn" data-undo>Вернуть</button>
   <button type="button" class="undo__x" data-undo-close aria-label="Закрыть уведомление">✕</button>
 </div>
-<script src="assets/site.js?v=v3.5"></script>
+<script src="assets/site.js?v=v3.8"></script>
 <script>
   // селект «Обозначение» в форме заявки
   (function(){

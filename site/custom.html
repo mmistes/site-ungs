@@ -1,4 +1,4 @@
-<!-- УНГС site · v3.5 · 2026-12-03 · меню закрывается само, кольцо на 404 с телом -->
+<!-- УНГС site · v3.8 · 2026-12-06 · hover тёмной кнопки тёмно-серый, мобильное меню компактное и не выше половины экрана -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -37,17 +37,17 @@
 </script>
 <link rel="icon" id="favicon-ico" href="assets/icons/gold.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/fonts.css?v=v3.5">
-<link rel="stylesheet" href="assets/site.css?v=v3.5">
-<link rel="prefetch" href="price.html">
-<link rel="prefetch" href="order.html">
+<link rel="stylesheet" href="assets/fonts.css?v=v3.8">
+<link rel="stylesheet" href="assets/site.css?v=v3.8">
+<link rel="preload" href="assets/site.js?v=v3.8" as="script">
+<meta name="x-prefetch" content="price.html order.html">
 </head>
 <body>
 
 <header class="hdr">
   <div class="wrap hdr__in">
     <a class="logo" href="index.html">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
       <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
     </a>
     <nav class="nav">
@@ -118,7 +118,7 @@
   <div class="wrap grid grid--2" style="gap:32px;align-items:start">
     <div>
       <h2>Как проходит заказ</h2>
-      <ol style="margin-top:12px;padding-left:18px;color:#39454C">
+      <ol style="margin-top:12px;padding-left:18px;color:var(--tx-2)">
         <li style="margin-bottom:8px">Присылаете чертёж, эскиз или фото образца с размерами.</li>
         <li style="margin-bottom:8px">Согласуем материал, допуски, шероховатость и покрытие.</li>
         <li style="margin-bottom:8px">Считаем партию: цена и срок зависят от объёма.</li>
@@ -148,7 +148,7 @@
   <div class="wrap ftr__top">
     <div>
       <div class="logo" style="color:var(--shell-tx)">
-        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="#12191E" stroke="#E8A33D" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="#fff">УНГС</text></svg>
+        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
         <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
       </div>
       <div style="margin-top:12px;line-height:1.7">ООО «Уралнефтегазсервис» (УНГС)<br>ИНН 7449106887 · КПП 744901001 · ОГРН 1127449000161<br>454046, Челябинск, ул. Барбюса, 269, 1а<br>454010, Челябинск, ул. Пограничная, 4</div>
@@ -171,7 +171,7 @@
   <button type="button" class="undo__btn" data-undo>Вернуть</button>
   <button type="button" class="undo__x" data-undo-close aria-label="Закрыть уведомление">✕</button>
 </div>
-<script src="assets/site.js?v=v3.5"></script>
+<script src="assets/site.js?v=v3.8"></script>
 
 </body>
 </html>
