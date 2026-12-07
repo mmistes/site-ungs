@@ -135,6 +135,27 @@ async function main() {
     await cdp.send('Target.closeTarget', { targetId });
   }
 
+  // ---- Сценарий 3: планшет 768x1024 (жалоба Ильи — iPad mini), ночная тема ----
+  {
+    const { S, targetId } = await session(cdp, 768, 1024);
+    await goto(cdp, S, `${BASE}/index.html`);
+    await ev(cdp, S, `document.documentElement.setAttribute('data-theme','night'); true`);
+    const r = await ev(cdp, S, `(() => {
+      document.getElementById('burger').click();
+      const m = document.getElementById('mnav');
+      const rc = m.getBoundingClientRect();
+      return { open: m.classList.contains('open'), width: Math.round(rc.width),
+               height: Math.round(rc.height), right: Math.round(window.innerWidth - rc.right),
+               viewport: window.innerWidth + 'x' + window.innerHeight };
+    })()`);
+    console.log('\n=== Планшет 768x1024, ночь ===');
+    console.log(JSON.stringify(r), '· карточка', (100 * r.height / 1024).toFixed(0) + '% экрана по высоте, ширина ' +
+      r.width + ' из 768 (' + (100 * r.width / 768).toFixed(0) + '%)');
+    await sleep(300);
+    await shot(cdp, S, path.join(outDir, 'menu-768.png'));
+    await cdp.send('Target.closeTarget', { targetId });
+  }
+
   await cdp.send('Browser.close').catch(() => { });
   await sleep(500);
   edge.kill();
