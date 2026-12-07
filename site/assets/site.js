@@ -6,11 +6,22 @@
 
   /* цены: держать в синхроне с таблицами на страницах */
   var PRICES={
-    'П23':412,'П24':412,'П31':412,'П35':412,'П37':412,'П39':412,'П45':412,'П46':412,
-    'П50':412,'П53':412,'П54':412,'П57':412,
-    'П34':null,'П26':null,'П27':null,'П49':null,'П65':null,'П66':null,'П73':null,'П74':null,
-    'Пф1':450,'К2':450,'К3':450
+    'П23':395,'П24':454,'П26':430,'П27':498,'П31':595,'П35':695,'П37':712,'П39':850,
+    'П45':2275,'П46':2450,'П49':1750,'П50':3250,'П53':2750,'П54':3100,'П57':7500,'П65':null,
+    'П66':null,'П73':null,'П74':null,'Пф1':412,'Пф2':475,'Пф3':2450,'Пф4':2650,'К2':450,
+    'К3':450,'БХ152':255,'БХ153':489,'БХ154':636,'БХ155':1250,'БХ156':2675,'БХ157':null,'БХ158':null,
+    'БХ159':null,'БХ160':null,'БХ162':null,'БХ163':null,'БХ164':null,'БХ165':null,'БХ166':null,'БХ167':null,
+    'БХ168':null
   };
+  /* Цены исполнения К1 (нержавеющая 12Х18Н9Т) — из файла остатков заказчика
+     от 07.12.2026. Позиции, которых здесь нет, продаются только в У2. */
+  var PRICES_K1={
+    'Пф1':2035,'Пф4':8750,'П23':2200,'П24':2350,'П26':2100,'П27':2300,
+    'П31':3180,'П35':3975,'П37':3950,'П39':5825,'П45':8250,'П46':9250,
+    'П50':12850,'П53':17200,'БХ154':3600
+  };
+  function priceOf(code,steel){ return steel==='k1' ? PRICES_K1[code] : PRICES[code]; }
+  function steelName(steel){ return steel==='k1' ? 'К1' : 'У2'; }
   var STOCK={'П23':1,'П24':1,'П31':1,'П35':1,'П37':1,'П39':1,'П45':1,'П46':1,'П50':1,'П53':1,'П54':1,'П57':1,'Пф1':1};
   var ALL=['П23','П24','П26','П27','П31','П35','П37','П39','П45','П46','П49','П50','П53','П54','П57','П65','П66','П73','П74','Пф1','Пф2','Пф3','Пф4','К2','К3'];
   var BX=['БХ152','БХ153','БХ154','БХ155','БХ156','БХ157','БХ158','БХ159','БХ160','БХ162','БХ163','БХ164','БХ165','БХ166','БХ167','БХ168'];
@@ -80,24 +91,59 @@
     if(history&&history.pushState){ try{ history.pushState(null,'',href); }catch(err){} }
   });
 
-  /* ---------- прайс: фильтр/поиск ---------- */
+  /* ---------- прайс: тип + фильтр + поиск ---------- */
   var tbl=$('#priceBody');
   if(tbl){
-    var rows=$$('tr',tbl), q=$('#priceSearch'), segs=$$('.seg button');
+    var rows=$$('tr',tbl), q=$('#priceSearch'), segs=$$('.tools .seg button[data-f]');
+    var typeBar=$('#priceTypes'), typeBtns=typeBar?$$('button',typeBar):[];
+    var steelBar=$('#priceSteel'), steelBtns=steelBar?$$('button',steelBar):[], steel='all';
+    var empty=$('#priceEmpty'), type='all';
+    /* счётчики на кнопках типов: считаем по разметке один раз, чтобы не врали */
+    var counts={p:0,pf:0,bx:0}, seen={};
+    rows.forEach(function(tr){
+      var t=tr.dataset.type;
+      if(t&&counts[t]!=null&&!seen[tr.dataset.code]){ seen[tr.dataset.code]=1; counts[t]++; }
+    });
+    counts.all=Object.keys(seen).length;
+    typeBtns.forEach(function(b){
+      var n=b.querySelector('i'); if(n) n.textContent=counts[b.dataset.type]||0;
+    });
+    /* Единая функция: тип, наличие и поиск одновременно. Только toggle класса —
+       DOM не перестраивается, потому переключение без дёрганья и без прыжков. */
     function apply(){
-      var term=(q&&q.value||'').toLowerCase().trim(), mode='all';
+      var term=(q&&q.value||'').toLowerCase().trim(), mode='all', shown=0;
       segs.forEach(function(b){if(b.getAttribute('aria-pressed')==='true')mode=b.dataset.f});
       rows.forEach(function(tr){
         var t=tr.dataset.code.toLowerCase(), st=tr.dataset.stock==='1';
+        var okType=type==='all'||tr.dataset.type===type;
         var okT=!term||t.indexOf(term)>-1;
         var okM=mode==='all'||(mode==='in'&&st)||(mode==='order'&&!st);
-        tr.classList.toggle('hide',!(okT&&okM));
+        var okS=steel==='all'||(tr.dataset.steel||'u2')===steel;
+        var show=okType&&okT&&okM&&okS;
+        tr.classList.toggle('hide',!show);
+        if(show) shown++;
       });
+      if(empty) empty.hidden=shown>0;
     }
     if(q)q.addEventListener('input',apply);
     segs.forEach(function(b){b.addEventListener('click',function(){
       segs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))}); apply();
     })});
+    steelBtns.forEach(function(b){b.addEventListener('click',function(){
+      if(b.getAttribute('aria-pressed')==='true') return;
+      steelBtns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+      steel=b.dataset.steel; apply();
+    })});
+    typeBtns.forEach(function(b){b.addEventListener('click',function(){
+      if(b.getAttribute('aria-pressed')==='true') return;
+      typeBtns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+      type=b.dataset.type;
+      apply();
+      /* если таблица ушла из вида при смене типа — возвращаем к её началу,
+         чтобы человек не оказался в середине другого списка */
+      if(tbl.getBoundingClientRect().top < 0) scrollToTarget(typeBar,'start');
+    })});
+    apply();
   }
 
   /* ---------- табы превью на главной ---------- */
@@ -112,7 +158,7 @@
   }
 
   /* ---------- калькулятор ---------- */
-  var sel=$('#cSize');
+  var sel=$('#cSize'), steelSel=$('#cSteel');
   function sizeList(){return ALL.concat(BX)}
   if(sel){
     var inStock=ALL.filter(function(c){return STOCK[c]}).filter(function(c){return PRICES[c]});
@@ -127,6 +173,8 @@
     if(zn) zn.innerHTML=ZONES.map(function(z,i){return '<option value="'+i+'">'+z[0]+'</option>'}).join('');
 
     var params=new URLSearchParams(location.search);
+    var qSteel=params.get('steel');
+    if(qSteel&&steelSel&&(qSteel==='u2'||qSteel==='k1')) steelSel.value=qSteel;
     var qUrl=params.get('size');
     if(qUrl&&sizeList().indexOf(qUrl)>-1) sel.value=qUrl;
     /* пришли по кнопке «запросить цену» — сразу подставляем текст запроса в форму */
@@ -144,13 +192,40 @@
   function calc(){
     var out={unit:$('#oUnit'),qty:$('#oQty'),goods:$('#oGoods'),vat:$('#oVat'),ship:$('#oShip'),days:$('#oDays'),total:$('#oTotal')};
     if(!out.total) return;
-    var code=sel.value, price=PRICES[code]!==undefined?PRICES[code]:null;
+    var steel=(steelSel&&steelSel.value)||'u2';
+    var code=sel.value, price=priceOf(code,steel);
     var qty=Math.max(1,parseInt($('#cQty').value,10)||1);
     var mode=$('#cMode').value, zi=parseInt($('#czone').value,10)||0, z=ZONES[zi];
     $('#zoneWrap').style.display=(mode==='tk')?'':'none';
     out.qty.textContent=qty+' шт.';
-    var ship=(mode==='tk')?z[1]:0, d1,d2, inStockFlag=!!STOCK[code];
-    if(mode==='pickup'){d1=inStockFlag?1:5;d2=inStockFlag?2:12;} else {d1=z[2];d2=z[3]; if(!inStockFlag){d1+=4;d2+=8;}}
+    var ship=(mode==='tk')?z[1]:0, d1,d2;
+    /* остаток с сервера (stock.json); если файла нет — прежняя вшитая отметка */
+    var avail=(typeof window.stockQty==='function')?window.stockQty(code,steel):null;
+    var inStockFlag=(avail!==null)?(avail>0):((steel==='u2')&&!!STOCK[code]);
+    var toMake=(avail!==null&&qty>avail)?qty-avail:0;
+    var stockRow=document.getElementById('oStock');
+    if(!stockRow&&out.days&&out.days.parentNode){
+      var daysRow=out.days.parentNode;          /* строка «Срок» */
+      var box=daysRow.parentNode;               /* контейнер .out */
+      stockRow=document.createElement('div');
+      stockRow.className='out__row'; stockRow.id='oStock';
+      stockRow.innerHTML='<span>Наличие</span><b id="oStockVal"></b>';
+      box.insertBefore(stockRow, daysRow);
+    }
+    if(stockRow){
+      var sv=document.getElementById('oStockVal');
+      if(avail===null){ stockRow.hidden=true; }
+      else{
+        stockRow.hidden=false;
+        sv.textContent=(avail>0?('на складе '+avail+' шт'):'под заказ')+
+          (toMake>0?(' · '+toMake+' шт в изготовление'):'');
+        sv.style.color=toMake>0?'var(--amber)':'';
+      }
+    }
+    if(mode==='pickup'){d1=inStockFlag?1:5;d2=inStockFlag?2:12;}
+    else {d1=z[2];d2=z[3]; if(!inStockFlag){d1+=4;d2+=8;}}
+    /* часть партии идёт в изготовление — срок не может быть короче 5–12 дней */
+    if(toMake>0){d1=Math.max(d1,5);d2=Math.max(d2,12);}
     out.ship.textContent=ship?money(ship):'бесплатно';
     out.days.textContent=d1+'–'+d2+' дн.'+(inStockFlag?'':' (под заказ)');
     if(!price){
@@ -162,7 +237,7 @@
     out.vat.textContent=money(vat); out.total.textContent=money(goods+ship);
   }
   if(sel){
-    ['cSize','cQty','cMode','czone'].forEach(function(id){var e=document.getElementById(id); if(e){e.addEventListener('input',calc);e.addEventListener('change',calc)}});
+    ['cSize','cQty','cMode','czone','cSteel'].forEach(function(id){var e=document.getElementById(id); if(e){e.addEventListener('input',calc);e.addEventListener('change',calc)}});
     calc();
     var toOrder=$('#cToOrder');
     if(toOrder) toOrder.addEventListener('click',function(){
@@ -202,7 +277,7 @@
 
   function letterText(d){
     var L=['Заявка с сайта УНГС','---'];
-    if(d.items&&d.items.length){L.push('Состав заказа:');d.items.forEach(function(it){L.push('  '+it.c+' — '+it.q+' шт.')});L.push('---')}
+    if(d.items&&d.items.length){L.push('Состав заказа:');d.items.forEach(function(it){L.push('  '+it.c+' ('+steelName(it.s)+') — '+it.q+' шт.')});L.push('---')}
     if(d.inn)L.push('ИНН: '+d.inn);
     L.push('Организация / ФИО: '+d.name,'E-mail: '+d.email);
     if(d.phone)L.push('Телефон: '+d.phone);
@@ -399,18 +474,23 @@
     renderCart();
   }
   function cartCount(){return cartRead().reduce(function(n,it){return n+(it.q||0)},0)}
-  function cartAdd(code,qty){
+  function cartAdd(code,qty,steel){
+    steel=steel||'u2';
     var list=cartRead(), found=null, i, add=(qty||DEFAULT_QTY);
-    for(i=0;i<list.length;i++) if(list[i].c===code) found=list[i];
+    for(i=0;i<list.length;i++) if(list[i].c===code&&(list[i].s||'u2')===steel) found=list[i];
     if(found) found.q=(found.q||0)+add;
-    else list.push({c:code,q:add});
+    else list.push({c:code,s:steel,q:add});
     cartWrite(list);
-    say(code+' — в заказе');
+    say(code+' ('+steelName(steel)+') — в заказе');
   }
-  function cartSet(code,qty){
-    var list=cartRead(), i;
+  /* Ключ позиции: «П35» для У2 и «П35|k1» для К1 — чтобы два исполнения
+     одного размера жили в корзине как разные строки. */
+  function itemKey(it){ return it.c + ((it.s==='k1')?'|k1':''); }
+  function parseKey(key){ var a=String(key).split('|'); return {c:a[0],s:a[1]||'u2'}; }
+  function cartSet(key,qty){
+    var k=parseKey(key), list=cartRead(), i;
     for(i=0;i<list.length;i++){
-      if(list[i].c===code){
+      if(list[i].c===k.c && (list[i].s||'u2')===k.s){
         if(qty<=0) list.splice(i,1); else list[i].q=qty;
         break;
       }
@@ -450,18 +530,24 @@
   function cartSum(list){
     var sum=0, unknown=0;
     list.forEach(function(it){
-      var p=PRICES[it.c];
+      var p=priceOf(it.c,it.s);
       if(typeof p==='number') sum+=p*(it.q||0); else unknown+=(it.q||0);
     });
     return {sum:sum,unknown:unknown};
   }
+
+  /* файл остатков загрузился — пересчитываем калькулятор и корзину */
+  window.addEventListener('stock:ready',function(){
+    try{ calc(); }catch(e){}
+    try{ renderCart(); }catch(e){}
+  });
 
   document.addEventListener('click',function(e){
     var btn=e.target&&e.target.closest?e.target.closest('[data-add]'):null;
     if(!btn) return;
     e.preventDefault();
     e.stopPropagation();   /* иначе клик всплывёт до строки и уведёт на страницу заказа */
-    cartAdd(btn.getAttribute('data-add'));   /* количество по умолчанию — DEFAULT_QTY */
+    cartAdd(btn.getAttribute('data-add'), null, btn.getAttribute('data-steel')||'u2');   /* количество по умолчанию — DEFAULT_QTY */
     btn.classList.add('is-added');
     setTimeout(function(){btn.classList.remove('is-added')},900);
   });
@@ -480,24 +566,31 @@
       return;
     }
     var rows=list.map(function(it){
-      var p=PRICES[it.c], sum=(typeof p==='number')?money(p*(it.q||0)):'по запросу';
-      return '<tr data-code="'+it.c+'">'+
-        '<td><a class="plink" href="order.html?size='+encodeURIComponent(it.c)+'">'+esc(it.c)+'</a></td>'+
-        '<td class="r">'+((typeof p==='number')?money(p):'—')+'</td>'+
+      var p=priceOf(it.c,it.s), key=itemKey(it), sum=(typeof p==='number')?money(p*(it.q||0)):'по запросу';
+      return '<tr data-code="'+esc(it.c)+'">'+
+        '<td><a class="plink" href="order.html?size='+encodeURIComponent(it.c)+
+          (it.s==='k1'?'&amp;steel=k1':'')+'">'+esc(it.c)+
+          ' <span class="steel">'+steelName(it.s)+'</span></a></td>'+
+        '<td class="r">'+((typeof p==='number')?money(p):'—')+
+          (function(){ var a=(typeof window.stockQty==='function')?window.stockQty(it.c,it.s):null;
+            if(a===null) return '';
+            var m=(it.q||0)>a?(it.q-a):0;
+            return m>0?'<div class="note" style="font-size:11.5px;color:var(--amber)">'+a+' в наличии,<br>'+m+' в изготовление</div>':''; })()+
+        '</td>'+
         '<td><span class="qty">'+
-          '<button type="button" data-dec="'+it.c+'" aria-label="Уменьшить количество '+it.c+'">−</button>'+
+          '<button type="button" data-dec="'+key+'" aria-label="Уменьшить количество '+it.c+'">−</button>'+
           '<input class="field qty__in" type="number" min="1" step="1" inputmode="numeric" '+
-            'value="'+(it.q||1)+'" data-qty="'+it.c+'" aria-label="Количество '+it.c+'">'+
-          '<button type="button" data-inc="'+it.c+'" aria-label="Увеличить количество '+it.c+'">+</button>'+
+            'value="'+(it.q||1)+'" data-qty="'+key+'" aria-label="Количество '+it.c+'">'+
+          '<button type="button" data-inc="'+key+'" aria-label="Увеличить количество '+it.c+'">+</button>'+
         '</span>'+
         '<span class="qty__presets">'+
           [100,500,1000].map(function(v){
-            return '<button type="button" data-set="'+it.c+'" data-v="'+v+'" '+
+            return '<button type="button" data-set="'+key+'" data-v="'+v+'" '+
               'aria-label="Поставить '+v+' штук для '+it.c+'">'+v+'</button>';
           }).join('')+
         '</span></td>'+
         '<td class="r"><b>'+sum+'</b></td>'+
-        '<td class="r"><button type="button" class="del" data-del="'+it.c+'" aria-label="Убрать '+it.c+'">✕</button></td>'+
+        '<td class="r"><button type="button" class="del" data-del="'+key+'" aria-label="Убрать '+it.c+'">✕</button></td>'+
         '</tr>';
     }).join('');
     var t=cartSum(list);
@@ -527,12 +620,13 @@
         cartSet(t2.getAttribute('data-set'), parseInt(t2.getAttribute('data-v'),10)||1);
         return;
       }
-      var code=t2.getAttribute('data-inc')||t2.getAttribute('data-dec')||t2.getAttribute('data-del');
+      /* здесь в атрибутах лежит КЛЮЧ позиции: «П35» (У2) или «П35|k1» (К1) */
+      var key=t2.getAttribute('data-inc')||t2.getAttribute('data-dec')||t2.getAttribute('data-del');
       var cur=0;
-      cartRead().forEach(function(it){if(it.c===code)cur=it.q||0});
-      if(t2.hasAttribute('data-inc')) cartSet(code,cur+1);
-      else if(t2.hasAttribute('data-dec')) cartSet(code,Math.max(1,cur-1));
-      else cartSet(code,0);
+      cartRead().forEach(function(it){if(itemKey(it)===key)cur=it.q||0});
+      if(t2.hasAttribute('data-inc')) cartSet(key,cur+1);
+      else if(t2.hasAttribute('data-dec')) cartSet(key,Math.max(1,cur-1));
+      else cartSet(key,0);
     };
 
     /* ручной ввод: срабатывает по Enter или когда ушли из поля */
@@ -549,11 +643,15 @@
   renderCart();
 
   /* ---------- выгрузки ---------- */
+  /* Выгрузка (XLS/CSV) по правилу заказчика: строка на каждое исполнение,
+     у которого есть цена. Позиции без цены в прайс не попадают. */
   function rows(){
-    return ALL.concat(BX).map(function(c){
-      var p=PRICES[c];
-      return [c, p?p:'по запросу', STOCK[c]?'в наличии':'под заказ'];
+    var out=[];
+    ALL.concat(BX).forEach(function(c){
+      if(PRICES[c]) out.push([c,'У2',PRICES[c],STOCK[c]?'в наличии':'под заказ']);
+      if(PRICES_K1[c]) out.push([c,'К1',PRICES_K1[c],'под заказ']);
     });
+    return out;
   }
   function save(content,name,mime){
     var b=new Blob(['\ufeff'+content],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');
@@ -563,23 +661,96 @@
   $$('[data-dl]').forEach(function(btn){
     btn.addEventListener('click',function(e){
       e.preventDefault();
-      var kind=btn.dataset.dl, y=new Date().getFullYear();
+      var kind=btn.dataset.dl, now=new Date(), y=now.getFullYear(),
+      stamp=('0'+(now.getDate())).slice(-2)+'.'+('0'+(now.getMonth()+1)).slice(-2)+'.'+y;
       if(kind==='csv'){
-        var L=['"ООО «Уралнефтегазсервис» (УНГС) — прайс-лист '+y+'"','"ГОСТ 28919-91; цены с НДС 22%; тел. +7 904 819-51-71; '+EMAIL+'"','','"Обозначение";"Цена с НДС, руб.";"Наличие"'];
-        rows().forEach(function(r){L.push('"'+r[0]+'";"'+r[1]+'";"'+r[2]+'"')});
-        save(L.join('\r\n'),'УНГС_прайс-лист_'+y+'.csv','text/csv;charset=utf-8');
+        var L=['"ООО «Уралнефтегазсервис» (УНГС) — прайс-лист на '+stamp+'"','"ГОСТ 28919-91; цены с НДС 22%; тел. +7 904 819-51-71; '+EMAIL+'"','','"Обозначение";"Исполнение";"Цена с НДС, руб.";"Наличие"'];
+        rows().forEach(function(r){L.push('"'+r[0]+'";"'+r[1]+'";"'+r[2]+'";"'+r[3]+'"')});
+        save(L.join('\r\n'),'УНГС_прайс-лист_'+stamp+'.csv','text/csv;charset=utf-8');
       } else {
-        var t=rows().map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'}).join('');
+        var t=rows().map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>'}).join('');
         save('<html><head><meta charset="utf-8"><style>td,th{border:1px solid #999;font-family:Arial;font-size:11pt;padding:5px 7px}th{background:#0E1216;color:#fff;text-align:left}</style></head><body>'+
-          '<h2>ООО «Уралнефтегазсервис» (УНГС) — прайс-лист '+y+'</h2>'+
+          '<h2>ООО «Уралнефтегазсервис» (УНГС) — прайс-лист на '+stamp+'</h2>'+
           '<p>ГОСТ 28919-91. Все цены с НДС 22%. Исполнение У2 (сталь 20); К1 и К3 — по запросу.<br>'+
           'Тел. +7 904 819-51-71 · '+EMAIL+' · Челябинск, ул. Барбюса, 269, 1а</p>'+
-          '<table><tr><th>Обозначение</th><th>Цена с НДС, ₽</th><th>Наличие</th></tr>'+t+'</table>'+
-          '<p>Объём партии и условия доставки согласовываются по заказу. Сформировано: '+new Date().toLocaleDateString('ru-RU')+'</p></body></html>',
-          'УНГС_прайс-лист_'+y+'.xls','application/vnd.ms-excel;charset=utf-8');
+          '<table><tr><th>Обозначение</th><th>Исполнение</th><th>Цена с НДС, ₽</th><th>Наличие</th></tr>'+t+'</table>'+
+          '<p>Объём партии и условия доставки согласовываются по заказу. Сформировано: '+stamp+'</p></body></html>',
+          'УНГС_прайс-лист_'+stamp+'.xls','application/vnd.ms-excel;charset=utf-8');
       }
     });
   });
+})();
+
+
+/* ---------- Остатки с сервера (SITE-50, вариант 1) ----------
+   Файл data/stock.json лежит на хостинге. Обновление остатков = заменить файл,
+   пересобирать сайт не нужно. Если файла нет или он недоступен — сайт работает
+   на данных, вшитых при сборке (ничего не ломается). */
+(function(){
+  'use strict';
+  var LIVE=null, pending=false;
+
+  function num(v){ return (typeof v==='number' && isFinite(v)) ? v : null; }
+
+  /* счётчик остатка по позиции и исполнению: null — данных нет */
+  window.stockQty=function(code,steel){
+    if(!LIVE) return null;
+    var it=LIVE[code+'|'+(steel==='k1'?'k1':'u2')];
+    return it && num(it.qty)!==null ? it.qty : null;
+  };
+  window.stockDate=function(){ return LIVE && LIVE.__updated || null; };
+
+  function paintSheet(){
+    if(!LIVE) return;
+    /* 1) таблицы: статус наличия и цена — по данным файла */
+    $$('tr[data-code]').forEach(function(tr){
+      var code=tr.getAttribute('data-code'), steel=tr.getAttribute('data-steel')||'u2';
+      var it=LIVE[code+'|'+steel];
+      if(!it) return;
+      var qty=num(it.qty), price=num(it.price);
+      var tagCell=tr.querySelector('.tag');
+      if(tagCell && qty!==null){
+        var has=qty>0;
+        tagCell.className='tag '+(has?'tag--in':'tag--order');
+        tagCell.textContent=has?'в наличии':'под заказ';
+      }
+      if(price!==null){
+        var pc=tr.querySelector('td.r b');
+        if(pc) pc.textContent=money(price);
+      }
+      tr.setAttribute('data-stock', (qty!==null && qty>0) ? '1' : '0');
+    });
+    /* 2) селект калькулятора — пересобрать подписи цен */
+    var sel=document.getElementById('cSize');
+    if(sel && sel.options.length){
+      [].forEach.call(sel.options,function(o){
+        var st=(document.getElementById('cSteel')||{}).value||'u2';
+        var it=LIVE[o.value+'|'+st];
+        if(it && num(it.price)!==null){
+          o.textContent=o.value+' — '+num(it.price)+' ₽';
+        }
+      });
+    }
+  }
+
+  function load(){
+    if(pending||LIVE) return; pending=true;
+    try{
+      fetch('data/stock.json',{cache:'no-store'}).then(function(r){
+        return r.ok?r.json():null;
+      }).then(function(d){
+        pending=false;
+        if(!d||!d.items) return;
+        LIVE=d.items; LIVE.__updated=d.updated||null;
+        paintSheet();
+        /* пересчитать калькулятор и корзину, если они на странице */
+        window.dispatchEvent(new Event('stock:ready'));
+      }).catch(function(){ pending=false; });
+    }catch(e){ pending=false; }
+  }
+
+  window.addEventListener('load', function(){ setTimeout(load, 60); });
+  window.stockRefresh=paintSheet;
 })();
 
 /* Предзагрузка соседних страниц: только ПОСЛЕ полной загрузки страницы и

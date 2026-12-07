@@ -29,6 +29,18 @@
 # }
 # location ~* \.html$ { add_header Cache-Control "public, max-age=0, must-revalidate"; }
 
+
+# Остатки для автоматического обновления (SITE-50): файл меняется заказчиком,
+# поэтому кэшировать его нельзя — иначе посетитель увидит вчерашние цифры.
+<IfModule mod_headers.c>
+  <FilesMatch "stock\.json$">
+    Header set Cache-Control "no-store, max-age=0"
+  </FilesMatch>
+</IfModule>
+
+# nginx (эквивалент):
+# location = /data/stock.json { add_header Cache-Control "no-store, max-age=0"; }
+
 # Служебные папки и файлы — только для сервера, не для браузера.
 # На VPS с nginx папку src/ просто не копируем в корень сайта.
 <IfModule mod_rewrite.c>
