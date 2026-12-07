@@ -1,4 +1,4 @@
-/* УНГС site · v3.8 · 2026-12-06 · слабые устройства, hover тёмной кнопки, компактное мобильное меню */
+/* УНГС site · v3.21 · 2026-12-06 · остатки с сервера (SITE-50) */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -127,7 +127,7 @@ ul{margin:0;padding:0;list-style:none}
 .sec--paper{background:var(--paper)}
 .sec--dark{background:var(--shell);color:var(--shell-tx)}
 .sec--bt{border-top:1px solid var(--bd)}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel2)}
+.eyebrow{font-family:var(--mono);font-size:11px;line-height:24px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel2)}
 .sec--dark .eyebrow{color:var(--shell-tx-4)}
 .muted{color:var(--steel)}
 .lead{font-size:16.5px;color:var(--tx-2);max-width:70ch}
@@ -161,8 +161,10 @@ ul{margin:0;padding:0;list-style:none}
 .btn--dark:hover{background:var(--pn-ln)}
 .btn--line{border-color:var(--ln-1);background:var(--sf);color:var(--tx-1)}
 .btn--line:hover{border-color:var(--tx-1)}
-.btn--ghost{border-color:var(--shell-line-3);color:var(--shell-tx)}
-.btn--ghost:hover{border-color:var(--amber);color:var(--amber)}
+/* Вторичная кнопка на обложке: раньше была прозрачной и читалась как выключенная —
+   дали ей фон и заметную рамку, чтобы было видно: это кнопка, на неё можно нажать. */
+.btn--ghost{background:var(--shell-2);border-color:var(--shell-line-3);color:var(--shell-tx)}
+.btn--ghost:hover,.btn--ghost:focus-visible{background:var(--shell-3);border-color:var(--amber);color:var(--amber)}
 
 /* header: «стекло» + жёсткая геометрия 68 px (рамка внутри, box-sizing:border-box) */
 .hdr{position:sticky;top:0;z-index:50;box-sizing:border-box;height:var(--hdr-h);
@@ -213,16 +215,20 @@ ul{margin:0;padding:0;list-style:none}
 @media(max-width:560px){.logo span{display:none};.logo svg{width:38px;height:38px;flex:0 0 38px}}
 .burger{display:grid;place-items:center;width:40px;height:40px;background:none;border:1px solid var(--shell-line-3);color:var(--shell-tx);cursor:pointer}
 .burger span{display:block;width:16px;height:1.5px;background:var(--shell-tx);box-shadow:0 -5px 0 var(--shell-tx),0 5px 0 var(--shell-tx)}
-/* мобильное меню — выпадающая панель под шапкой: высота шапки остаётся 68 px.
-   Компактные строки и высота не больше половины экрана (SITE-38): на слабых
-   телефонах панель не должна закрывать весь контент. Прокрутка внутри панели
-   не двигает страницу — закрытию по скроллу (SITE-29) не мешает. */
-.mnav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--shell);
-  max-height:50vh;overflow-y:auto;box-shadow:0 12px 26px rgba(0,0,0,.22)}
+/* мобильное меню — выпадающая карточка под бургером (SITE-39): не во всю ширину,
+   как раньше, а компактная панель ~320 px. Высота не больше половины экрана (SITE-38):
+   на низких экранах прокручивается внутри панели, страницу не сдвигает — закрытию
+   по скроллу (SITE-29) не мешает. К шапке примыкает без зазора: зазор уронил бы
+   меню на движении курсора вниз (закрытие по pointerleave шапки). */
+.mnav{display:none;position:absolute;top:100%;
+  right:max(12px, calc((100% - 1140px)/2 + 20px));
+  left:auto;width:min(320px,calc(100vw - 24px));
+  background:var(--shell);border:1px solid var(--shell-line-3);border-radius:10px;
+  max-height:50vh;overflow-y:auto;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .mnav.open{display:block}
 .mnav a{display:block;padding:10px 16px;border-bottom:1px solid var(--shell-line);color:var(--shell-tx-2);font-size:14px;line-height:1.3}
 .mnav a[aria-current]{color:var(--shell-tx);background:var(--shell-2);box-shadow:inset 3px 0 0 var(--amber)}
-.mnav a:last-child{color:var(--amber)}
+.mnav > :last-child{border-bottom:0;border-radius:0 0 10px 10px}
 
 /* обложка (hero/pagehead) заходит под шапку: на первом экране за полупрозрачной
    шапкой лежит тёмный фон обложки, а не светлый body. Отступы контента не меняются:
@@ -231,20 +237,46 @@ ul{margin:0;padding:0;list-style:none}
 
 /* hero */
 .hero{position:relative;background:var(--shell);color:var(--shell-tx);overflow:hidden;box-shadow:inset 0 -1px 0 var(--shell-line)}
-.hero__bg{position:absolute;inset:0;background-image:
-  linear-gradient(to right,var(--hero-line) 1px,transparent 1px),
-  linear-gradient(to bottom,var(--hero-line) 1px,transparent 1px),
-  linear-gradient(to right,var(--hero-line-2) 1px,transparent 1px),
-  linear-gradient(to bottom,var(--hero-line-2) 1px,transparent 1px);
-  background-size:120px 120px,120px 120px,24px 24px,24px 24px}
-.hero__in{position:relative;display:grid;gap:32px;padding-block:44px 48px}
-.hero h1{margin:12px 0 0}
+/* Сетка привязана к контенту (SITE-40): вертикальная линия №0 — у левого края
+   текстовой колонки, горизонтальная — по верхней границе контента (68 шапка +
+   44 padding). На широких экранах колонка центрируется 1140px: фаза X =
+   50% - 550px (= (W-1140)/2 + 20). На узких wrap на всю ширину: фаза 20px =
+   паддинг .wrap. Линии не идут от края окна.» */
+/* Сетка обложки привязана к КОНТЕЙНЕРУ, а не к окну (SITE-40).
+   Псевдоэлемент .pagehead__grid растянут на всю обложку (отрицательные поля
+   влево/вправо), но ФАЗА линий отсчитывается от ЛЕВОГО КРАЯ КОНТЕНТА:
+   background-position от контентного X сетка всегда встанет краем на текст.
+   Работает на любой ширине окна и не зависит от полосы прокрутки. */
+.hero > .wrap,.pagehead > .wrap{position:relative}
+.hero .wrap::before,.pagehead .wrap::before{content:"";position:absolute;
+  top:calc(-1 * var(--hdr-h) - 0px);bottom:0;left:calc(-1 * (50vw - 50%));right:calc(-1 * (50vw - 50%));
+  background-image:
+    linear-gradient(to right,var(--hero-line) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--hero-line) 1px,transparent 1px),
+    linear-gradient(to right,var(--hero-line-2) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--hero-line-2) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  /* фаза: обе сети сходятся в узлы в точках, совпадающих с краями текста.
+     X: линии на 79+120k (крупная) и 79+24k…79≡7 (mod 24) — одна фаза на все: -41px 32px.
+        Y: верх текста h1.y=152 ⇒ 152 mod 24 = 8 ⇒ Y-фаза 32 даёт линии 32+24k (32,56,80,104,128,152…). */
+  background-position:-41px 32px,-41px 32px,-41px 32px,-41px 32px;
+  /* сетка — чистый декор: не перехватывает клики и не ловит курсор.
+     Без этого псевдоэлемент ложился поверх ссылок и кнопок обложки —
+     кнопки «Прайс-лист» и «Рассчитать стоимость» не нажимались (SITE-45). */
+  pointer-events:none;z-index:0}
+/* Контент всегда над сеткой */
+.hero__in,.pagehead__in{position:relative;z-index:1}
+/* Все вертикальные межблочные расстояния внутри обложки — кратны 24px (шагу
+   мелкой сетки): блоки лежат на линиях, как строки в тетради. */
+.hero__in{position:relative;display:grid;gap:24px;padding-block:44px 48px}
+.hero h1{margin:0;line-height:48px}
 .hero h1 .am{color:var(--amber)}
-.hero__sub{margin-top:14px;color:var(--shell-tx-2);font-size:15.5px;max-width:52ch}
-.hero__facts{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px}
+/* межстрочный 24px: строки ложатся на линии мелкой сетки */
+.hero__sub{margin-top:0;color:var(--shell-tx-2);font-size:15.5px;line-height:24px;max-width:52ch}
+.hero__facts{display:flex;flex-wrap:wrap;gap:24px;margin-top:0}
 .hero__fact b{display:block;font-size:17px;font-weight:700}
 .hero__fact span{display:block;font-size:12px;color:var(--shell-tx-4)}
-.hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 
 /* pagehead — обложка дочерних страниц: тот же каркас, что у hero главной */
 .pagehead{position:relative;background:var(--shell);color:var(--shell-tx);overflow:hidden;box-shadow:inset 0 -1px 0 var(--shell-line)}
@@ -262,14 +294,37 @@ ul{margin:0;padding:0;list-style:none}
 .dwg::before,.dwg::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--amber);opacity:.9}
 .dwg::before{left:-1px;top:-1px;border-left:2px solid;border-top:2px solid}
 .dwg::after{right:-1px;bottom:-1px;border-right:2px solid;border-bottom:2px solid}
+/* Текстовая часть обложки в такой же рамке с уголками, как у карточки чертежа
+   (SITE-46), но фон — «жидкое стекло», как у шапки (SITE-47): полупрозрачный
+   слой и размытие, сетка под ним просвечивает и мягко гуляет при прокрутке.
+   Отступ внутри — 24 px, ровно шаг сетки: текст остаётся посаженным на линии. */
+.plaque{position:relative;border:1px solid var(--shell-line-3);padding:24px;align-self:start;
+  background:var(--shell-hdr);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  backdrop-filter:blur(16px) saturate(150%)}
+/* браузер без backdrop-filter: тот же полупрозрачный фон просто без размытия */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .plaque{background:var(--shell-hdr)}
+}
+.plaque::before,.plaque::after{content:"";position:absolute;width:14px;height:14px;
+  border-color:var(--amber);opacity:.9;pointer-events:none}
+.plaque::before{left:-1px;top:-1px;border-left:2px solid;border-top:2px solid}
+.plaque::after{right:-1px;bottom:-1px;border-right:2px solid;border-bottom:2px solid}
+@media (max-width:560px){.plaque{padding:16px}}
+/* На телефонах размытие на большой площади — заметная нагрузка на слабые GPU:
+   оставляем ту же полупрозрачность без blur (визуально почти то же, скролл легче). */
+@media (max-width:640px){
+  .plaque{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 .dwg__top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--shell-tx-4);margin-bottom:6px}
 .dwg__spec{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--shell-line-2);margin-top:10px}
 .dwg__spec div{background:var(--shell-3);padding:8px 10px;font-family:var(--mono);font-size:10.5px;color:var(--shell-tx-3)}
 .dwg__spec b{display:block;color:var(--shell-tx);font-weight:400;font-size:11.5px;margin-top:2px}
 
-/* facts strip */
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--shell-line-2)}
-.facts div{padding:16px 0;border-bottom:1px solid var(--shell-line-2)}
+/* facts strip — без табличных линий (SITE-47): четыре факта просто стоят
+   в ряд, разделители убраны по просьбе Ильи */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.facts div{padding:16px 0}
 .facts b{display:block;font-size:15px;font-weight:700}
 .facts span{font-size:12px;color:var(--shell-tx-4)}
 
@@ -327,6 +382,33 @@ table.dim tr.hide{display:none}
 .seg{display:inline-flex;border:1px solid var(--ln-1);background:var(--sf)}
 .seg button{font:400 13px var(--sans);padding:8px 14px;background:none;border:0;cursor:pointer;color:var(--steel)}
 .seg button[aria-pressed="true"]{background:var(--pn);color:var(--pn-tx)}
+/* Переключатель типов (SITE-42): отдельный уровень над сортировкой — те же рамки
+   и тот же сегментированный вид, но крупнее и с количеством позиций.
+   На узком экране ряд прокручивается сам, страница — нет (не вылезает вбок). */
+.types{margin:0 0 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.types::-webkit-scrollbar{display:none}
+.seg--type{display:flex;width:max-content}
+.seg--type button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font-size:13.5px;padding:9px 14px;border-right:1px solid var(--ln-1)}
+.seg--type button:last-child{border-right:0}
+.seg--type button:hover{color:var(--tx-1)}
+.seg--type button[aria-pressed="true"]:hover{color:var(--pn-tx)}
+.seg--type i{font-style:normal;font-family:var(--mono);font-size:11px;line-height:1;
+  padding:2px 5px;border:1px solid currentColor;opacity:.55}
+.seg--type button[aria-pressed="true"] i{opacity:.8}
+/* Исполнение в таблице (SITE-49): компактная пометка «У2 / К1» рядом с кодом */
+.steel{display:inline-block;font:400 10.5px/1 var(--mono);letter-spacing:.06em;
+  padding:2px 5px;border:1px solid var(--ln-1);color:var(--tx-2);vertical-align:1px}
+td .steel{margin-left:6px}
+/* фильтр стали — компактнее типов, стоит в одном ряду с наличием */
+.seg--steel button{font-size:12.5px;padding:8px 11px}
+@media (max-width:560px){.seg--steel button{font-size:11.5px;padding:7px 9px}}
+.types-empty{margin:14px 0 0;padding:16px 18px;border:1px dashed var(--ln-1);background:var(--sf);text-align:center}
+/* На телефоне все четыре типа должны быть видны целиком, без свайпа по ряду */
+@media (max-width:480px){
+  .seg--type button{padding:8px 10px;font-size:12.5px;gap:4px}
+  .seg--type i{font-size:10px;padding:1px 4px}
+}
 .search{flex:1;min-width:180px}
 .field{width:100%;border:1px solid var(--ln-1);background:var(--sf);padding:11px 13px;font:400 14.5px var(--sans);color:var(--tx-1);outline:none}
 .field:focus{border-color:var(--tx-1)}
@@ -447,8 +529,8 @@ table.cart td{vertical-align:middle}
   .grid--3{grid-template-columns:repeat(3,1fr)}
   .grid--4{grid-template-columns:repeat(4,1fr)}
   .steps{grid-template-columns:1fr 1fr}
-  .facts{grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--shell-line-2)}
-  .facts div{border-bottom:0;border-right:1px solid var(--shell-line-2);padding:18px 16px}
+  .facts{grid-template-columns:repeat(4,1fr)}
+  .facts div{border-right:0;padding:18px 16px}
   .ftr__cols{grid-template-columns:repeat(3,1fr)}
   .calc{grid-template-columns:1.05fr .95fr;align-items:start}
 }
@@ -456,7 +538,7 @@ table.cart td{vertical-align:middle}
   .sec{padding:72px 0}
   .nav{display:flex}
   .burger{display:none}
-  .hero__in{grid-template-columns:1.06fr .94fr;gap:40px;padding-block:60px 64px}
+  .hero__in{grid-template-columns:552px 528px;max-width:1104px;gap:48px;padding-block:60px 64px}
   .pagehead__in{padding-block:60px 64px}
   .steps{grid-template-columns:repeat(4,1fr)}
   .ftr__top{grid-template-columns:1.2fr 1.4fr;gap:40px}
