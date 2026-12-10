@@ -1,4 +1,4 @@
-/* УНГС site · v3.21 · 2026-12-06 · остатки с сервера (SITE-50) */
+/* УНГС site · v3.24 · 2026-12-10 · копирование почты (SITE-55) */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -554,3 +554,14 @@ table.cart td{vertical-align:middle}
 @media(prefers-reduced-motion:reduce){
   .btn,.chip{transition:none}
 }
+
+/* Копирование почты в буфер (SITE-55): маленькая кнопка рядом с адресом,
+   после клика всплывает сообщение «Почта скопирована». */
+.mail-row{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.copy-mail{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  padding:0;border:1px solid var(--ln-1);background:var(--sf);color:var(--tx-2);cursor:pointer;
+  transition:border-color .15s,color .15s,background-color .15s}
+.copy-mail:hover,.copy-mail:focus-visible{border-color:var(--amber);color:var(--amber)}
+.copy-mail.is-done{border-color:var(--ok-solid);color:var(--ok-solid)}
+.copy-mail svg{display:block}
+@media (max-width:560px){.copy-mail{width:30px;height:30px}}

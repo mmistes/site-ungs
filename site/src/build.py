@@ -50,6 +50,115 @@ def render(template: str, values: dict, where: str) -> str:
     return PLACEHOLDER.sub(lambda m: str(values[m.group(1)]), template)
 
 
+
+# ------------------------------------------------------------------ JSON-LD
+STEEL_LABEL = {"У2": ("У2", "Сталь 20"), "К1": ("К1", "12Х18Н9Т")}
+GOST = "ГОСТ 28919-91"
+
+
+def _products(body: str, site: dict, meta: dict) -> list[dict]:
+    """Product-элементы из строк таблицы: обозначение, исполнение, цена, наличие."""
+    domain = site["domain"].rstrip("/")
+    out = []
+    for m in re.finditer(r'<tr data-code="([^"]+)"(?![^>]*data-cta)[^>]*>(.*?)</tr>', body, re.S):
+        code, row = m.group(1), m.group(2)
+        steel_m = re.search(r'<span class="steel">(У2|К1)</span>', row)
+        steel = steel_m.group(1) if steel_m else "У2"
+        price_m = re.search(r'<b>(\d+) ₽</b>', row)
+        if not price_m:
+            continue                      # без цены в разметку не отдаём
+        price = int(price_m.group(1))
+        in_stock = 'tag--in' in row
+        label, material = STEEL_LABEL.get(steel, (steel, ""))
+        urlize = f"order.html?size={code}" + ("&steel=k1" if steel == "К1" else "")
+        out.append({
+            "@type": "Product",
+            "name": f"Прокладка {code} ({label}) по {GOST}",
+            "sku": f"{code}-{label}",
+            "material": material,
+            "brand": {"@type": "Brand", "name": "УНГС"},
+            "offers": {
+                "@type": "Offer",
+                "price": str(price),
+                "priceCurrency": "RUB",
+                "availability": "https://schema.org/InStock" if in_stock else "https://schema.org/PreOrder",
+                "url": f"{domain}/{urlize}",
+            },
+        })
+    return out
+
+
+def _breadcrumbs(body: str, site: dict, meta: dict) -> dict | None:
+    """Крошки из навигации страницы: Главная → Прайс-лист → страница."""
+    domain = site["domain"].rstrip("/")
+    nav = re.search(r'<nav class="note crumb">(.*?)</nav>', body, re.S)
+    if not nav:
+        return None
+    items, pos = [], 1
+    for href, text in re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav.group(1)):
+        items.append({"@type": "ListItem", "position": pos,
+                      "name": text.strip(),
+                      "item": f"{domain}/{href.lstrip('/')}"})
+        pos += 1
+    tail = re.sub(r"<[^>]+>", "", re.sub(r'<a [^>]*>[^<]*</a>', "", nav.group(1)))
+    tail = tail.strip(" /").strip()
+    if tail:
+        items.append({"@type": "ListItem", "position": pos, "name": tail,
+                      "item": f"{domain}{meta['path']}"})
+    if len(items) < 2:
+        return None
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+
+
+def build_jsonld(meta: dict, body: str, site: dict) -> str:
+    domain = site["domain"].rstrip("/")
+    blocks = []
+
+    if meta["slug"] == "index.html":
+        blocks.append({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": site["legal"],
+            "url": domain + "/",
+            "telephone": site["phone_href"],
+            "email": site["email"],
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "ул. Барбюса, 269, 1а",
+                "addressLocality": "Челябинск",
+                "postalCode": site["addr_office"].split(",")[0],
+                "addressCountry": "RU",
+            },
+            "description": "Токарное изготовление прокладок П и БХ по ГОСТ 28919-91.",
+        })
+
+    products = _products(body, site, meta)
+    if products:
+        blocks.append({
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": meta["title"],
+            "numberOfItems": len(products),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "item": p}
+                for i, p in enumerate(products)
+            ],
+        })
+
+    crumbs = _breadcrumbs(body, site, meta)
+    if crumbs:
+        blocks.append(crumbs)
+
+    if not blocks:
+        return ""
+    out = []
+    for b in blocks:
+        payload = json.dumps(b, ensure_ascii=False, separators=(",", ":"))
+        payload = payload.replace("</", "<\/")   # безопасность: не закрыть <script> раньше времени
+        out.append(f'<script type="application/ld+json">{payload}</script>')
+    return chr(10).join(out) + chr(10)
+
+
 def load_pages() -> list[tuple[dict, str, str]]:
     pages = []
     for path in sorted(PAGES.glob("*.html")):
@@ -143,6 +252,7 @@ def main() -> None:
             "content": body,
             "page_script": page_script,
             "robots": robots_tag,
+            "jsonld": build_jsonld(meta, body, site),
         }
         html = render(base, values, f"страница {meta['slug']}")
         target = SITE / meta["slug"]

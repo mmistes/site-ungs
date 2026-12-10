@@ -163,3 +163,20 @@ python src/build.py                     # собрать
 
 Файл отдаётся с `Cache-Control: no-store` (см. `.htaccess`) — иначе браузер
 покажет вчерашние остатки.
+
+## Сборка пакета для выкладки
+
+```bash
+cd site
+python src/tools/package.py                       # собрать dist/
+python src/tools/package.py --domain https://ungs.ru   # сразу заменить домен-заглушку
+```
+
+В `dist/` попадает только то, что нужно в корне сайта (27 файлов, ~700 КБ):
+HTML, `assets/`, `data/`, `send.php`, `.htaccess`, `sitemap.xml`, `robots.txt`, иконки.
+
+**Не копируется:** `src/` (исходники и генератор), `leads/` (заявки — личные данные,
+создаётся на сервере), `config.php` (почта и токен бота — заливается отдельно).
+
+После заливки: скопировать `config.php`, дать папке `leads/` права на запись,
+проверить что `/src/` и `/config.php` отвечают 403, а `/data/stock.json` — 200.

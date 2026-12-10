@@ -94,13 +94,13 @@
   /* ---------- прайс: тип + фильтр + поиск ---------- */
   var tbl=$('#priceBody');
   if(tbl){
-    var rows=$$('tr',tbl), q=$('#priceSearch'), segs=$$('.tools .seg button[data-f]');
+    var trows=$$('tr',tbl), q=$('#priceSearch'), segs=$$('.tools .seg button[data-f]');
     var typeBar=$('#priceTypes'), typeBtns=typeBar?$$('button',typeBar):[];
     var steelBar=$('#priceSteel'), steelBtns=steelBar?$$('button',steelBar):[], steel='all';
     var empty=$('#priceEmpty'), type='all';
     /* счётчики на кнопках типов: считаем по разметке один раз, чтобы не врали */
     var counts={p:0,pf:0,bx:0}, seen={};
-    rows.forEach(function(tr){
+    trows.forEach(function(tr){
       var t=tr.dataset.type;
       if(t&&counts[t]!=null&&!seen[tr.dataset.code]){ seen[tr.dataset.code]=1; counts[t]++; }
     });
@@ -113,7 +113,7 @@
     function apply(){
       var term=(q&&q.value||'').toLowerCase().trim(), mode='all', shown=0;
       segs.forEach(function(b){if(b.getAttribute('aria-pressed')==='true')mode=b.dataset.f});
-      rows.forEach(function(tr){
+      trows.forEach(function(tr){
         var t=tr.dataset.code.toLowerCase(), st=tr.dataset.stock==='1';
         var okType=type==='all'||tr.dataset.type===type;
         var okT=!term||t.indexOf(term)>-1;
@@ -145,6 +145,42 @@
     })});
     apply();
   }
+
+
+  /* ---------- копирование почты (SITE-55) ---------- */
+  /* Один обработчик на все кнопки [data-copy-mail]: адрес берём из атрибута,
+     чтобы не дублировать строку в разметке. Если Clipboard API недоступен
+     (или страница открыта по http), работает старый способ через textarea. */
+  function copyText(text, done){
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=text; ta.setAttribute('readonly','');
+        ta.style.position='fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+        var ok=false;
+        try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+        ta.remove();
+        if(ok) done(); else say('Не удалось скопировать — выделите адрес вручную');
+      }catch(e){ say('Не удалось скопировать — выделите адрес вручную'); }
+    }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  }
+  document.addEventListener('click', function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('[data-copy-mail]'):null;
+    if(!btn) return;
+    e.preventDefault();
+    var mail=btn.getAttribute('data-copy-mail');
+    copyText(mail, function(){
+      say('Почта скопирована: '+mail);
+      btn.classList.add('is-done');
+      setTimeout(function(){ btn.classList.remove('is-done'); }, 1600);
+      var live=document.getElementById('toast');
+      if(live){ live.setAttribute('role','status'); }
+    });
+  });
 
   /* ---------- табы превью на главной ---------- */
   var pv=$('#pv');
