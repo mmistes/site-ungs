@@ -1,4 +1,4 @@
-/* УНГС site · v3.24 · 2026-12-10 · копирование почты (SITE-55) */
+/* УНГС site · v3.25 · 2026-12-10 · копирование почты: значок справа (SITE-55) */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -472,6 +472,12 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .consent input{margin-top:3px;flex:0 0 auto}
 .consent a{color:var(--tx-1);border-bottom:1px solid var(--ln-1)}
 .consent a:hover{color:var(--amber);border-bottom-color:var(--amber)}
+
+
+/* В подвале все span — блочные (правило .ftr__cols span). Наш ряд «адрес + кнопка»
+   должен остаться строкой, иначе значок уезжает вниз под адрес. */
+.ftr__cols .mail-row{display:inline-flex;align-items:center;gap:6px}
+.ftr__cols .mail-row a{display:inline}
 
 /* ---------- корзина ---------- */
 .hdr__cart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
