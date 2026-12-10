@@ -8,10 +8,11 @@
 
 ## Где мы сейчас
 
-![План работ: этапы и текущая точка](site/assets/roadmap/roadmap-timeline.png)
+![План работ: этапы и текущая точка](site/assets/roadmap/roadmap-2026-12.png)
 
-Картинка обновляется по ходу работ. Версия в SVG — рядом, в
-`site/assets/roadmap/roadmap-timeline.svg`.
+Картинка обновляется по ходу работ. Рядом лежат версии в SVG
+(`roadmap-2026-12.svg`), светлая (`roadmap-2026-12-light.png`) и карточные
+компоновки в `alt/`.
 
 ## Что где
 
