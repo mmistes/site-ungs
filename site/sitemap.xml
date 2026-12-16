@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ungs74.ru/</loc><priority>1.0</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://ungs74.ru/price.html</loc><priority>0.9</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://ungs74.ru/prokladki-p.html</loc><priority>0.9</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://ungs74.ru/prokladki-pf.html</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://ungs74.ru/prokladki-bx.html</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://ungs74.ru/custom.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://ungs74.ru/order.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://ungs74.ru/contacts.html</loc><priority>0.6</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://ungs74.ru/privacy.html</loc><priority>0.2</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://ungs74.ru/cart.html</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/</loc><priority>1.0</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/price.html</loc><priority>0.9</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladki-p.html</loc><priority>0.9</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladki-pf.html</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladki-bx.html</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/custom.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/order.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/contacts.html</loc><priority>0.6</priority><changefreq>yearly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/privacy.html</loc><priority>0.2</priority><changefreq>yearly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p23.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p24.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p26.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p27.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p31.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p35.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p37.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p39.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p45.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p46.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p49.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ungs-ural.ru/prokladka-p50.html</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
 </urlset>

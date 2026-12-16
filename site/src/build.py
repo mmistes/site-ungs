@@ -110,6 +110,29 @@ def _breadcrumbs(body: str, site: dict, meta: dict) -> dict | None:
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
+def build_metrika(counter: object) -> str:
+    """Счётчик Яндекс.Метрики. Пустой номер — ничего не вставляем.
+
+    Вебвизор выключен: он записывает действия посетителя, а у нас политика ПДн
+    и минимальный вес страницы. Клик-карта и внешние ссылки — включены.
+    window.UNG_METRIKA нужен, чтобы страничный скрипт мог отправлять цель «заявка».
+    """
+    cid = str(counter or "").strip()
+    if not cid.isdigit():
+        return ""
+    return f"""<script>
+window.UNG_METRIKA={cid};
+(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {{if (document.scripts[j].src === r) {{ return; }}}}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)}})
+(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+ym({cid}, "init", {{clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:false}});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/{cid}" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+"""
+
+
 def build_jsonld(meta: dict, body: str, site: dict) -> str:
     domain = site["domain"].rstrip("/")
     blocks = []
@@ -253,6 +276,7 @@ def main() -> None:
             "page_script": page_script,
             "robots": robots_tag,
             "jsonld": build_jsonld(meta, body, site),
+            "metrika": build_metrika(site.get("metrika", "")),
         }
         html = render(base, values, f"страница {meta['slug']}")
         target = SITE / meta["slug"]
