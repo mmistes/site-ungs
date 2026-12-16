@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /*?size=
+Disallow: /admin.php
+Disallow: /send.php
 Clean-param: size&utm_source&utm_medium&utm_campaign&yclid&gclid /
 
 Sitemap: https://ungs-ural.ru/sitemap.xml

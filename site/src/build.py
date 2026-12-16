@@ -264,6 +264,14 @@ def main() -> None:
         robots = meta.get("robots")
         robots_tag = f'<meta name="robots" content="{robots}">\n' if robots else ""
 
+        # Подтверждение прав в Яндекс.Вебмастере одним метатегом на всех страницах:
+        # код лежит в site.json, а не размазан по шаблонам. Пусто — тега нет.
+        verify_code = str(site.get("yandex_verification", "")).strip()
+        verify_tag = (
+            f'<meta name="yandex-verification" content="{verify_code}">\n'
+            if verify_code else ""
+        )
+
         values = {
             **site,
             "title": meta["title"],
@@ -275,6 +283,7 @@ def main() -> None:
             "content": body,
             "page_script": page_script,
             "robots": robots_tag,
+            "verify": verify_tag,
             "jsonld": build_jsonld(meta, body, site),
             "metrika": build_metrika(site.get("metrika", "")),
         }
