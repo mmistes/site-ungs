@@ -20,7 +20,16 @@
     'П31':3180,'П35':3975,'П37':3950,'П39':5825,'П45':8250,'П46':9250,
     'П50':12850,'П53':17200,'БХ154':3600
   };
-  function priceOf(code,steel){ return steel==='k1' ? PRICES_K1[code] : PRICES[code]; }
+  /* Цена берётся из data/stock.json, если файл уже загрузился и там есть строка.
+     Иначе — вшитая при сборке. Так правки в админке видны и в калькуляторе,
+     и в корзине, а не только в таблице прайса. */
+  function priceOf(code,steel){
+    if(typeof window.stockPrice==='function'){
+      var live=window.stockPrice(code,steel);
+      if(typeof live==='number') return live;
+    }
+    return steel==='k1' ? PRICES_K1[code] : PRICES[code];
+  }
   function steelName(steel){ return steel==='k1' ? 'К1' : 'У2'; }
   var STOCK={'П23':1,'П24':1,'П31':1,'П35':1,'П37':1,'П39':1,'П45':1,'П46':1,'П50':1,'П53':1,'П54':1,'П57':1,'Пф1':1};
   var ALL=['П23','П24','П26','П27','П31','П35','П37','П39','П45','П46','П49','П50','П53','П54','П57','П65','П66','П73','П74','Пф1','Пф2','Пф3','Пф4','К2','К3'];
@@ -273,7 +282,8 @@
     out.vat.textContent=money(vat); out.total.textContent=money(goods+ship);
   }
   if(sel){
-    ['cSize','cQty','cMode','czone','cSteel'].forEach(function(id){var e=document.getElementById(id); if(e){e.addEventListener('input',calc);e.addEventListener('change',calc)}});
+    /* после смены стали/размера перерисовываем и подписи цен в списке */
+    ['cSize','cQty','cMode','czone','cSteel'].forEach(function(id){var e=document.getElementById(id); if(e){e.addEventListener('input',calc);e.addEventListener('change',function(){calc(); if(window.stockRefresh) window.stockRefresh();})}});
     calc();
     var toOrder=$('#cToOrder');
     if(toOrder) toOrder.addEventListener('click',function(){
@@ -390,7 +400,14 @@
         body:JSON.stringify(d)
       }).then(function(r){return r.json().catch(function(){return {ok:false,error:'Сервер ответил непонятно'}})})
         .then(function(res){
-          if(res&&res.ok){ showOk(form,d,res.id||''); if(form.hasAttribute('data-cart')){cartWrite([]);} }
+          if(res&&res.ok){
+            showOk(form,d,res.id||'');
+            /* цель Метрики «заявка»: отправляется только если счётчик включён */
+            if(window.UNG_METRIKA && typeof window.ym==='function'){
+              try{ window.ym(window.UNG_METRIKA,'reachGoal','lead'); }catch(e){}
+            }
+            if(form.hasAttribute('data-cart')){cartWrite([]);}
+          }
           else { showError(form,d,(res&&res.error)||'Сервер не принял заявку'); }
         })
         .catch(function(){ showError(form,d,'Нет связи с сервером'); })
@@ -715,6 +732,10 @@
       }
     });
   });
+
+  /* Помощники для других блоков файла: каждый блок — своя область видимости,
+     и без этого блоку остатков не были доступны $$ и money (он молча падал). */
+  window.siteHelpers={one:$,all:$$,money:money,esc:esc};
 })();
 
 
@@ -726,6 +747,12 @@
   'use strict';
   var LIVE=null, pending=false;
 
+  /* локальные ссылки на общие помощники: блок живёт в своей области видимости */
+  var H=window.siteHelpers||{};
+  var $$=H.all||function(){return []};
+  var $=H.one||function(){return null};
+  var money=H.money||function(n){return String(n)+' ₽'};
+
   function num(v){ return (typeof v==='number' && isFinite(v)) ? v : null; }
 
   /* счётчик остатка по позиции и исполнению: null — данных нет */
@@ -733,6 +760,12 @@
     if(!LIVE) return null;
     var it=LIVE[code+'|'+(steel==='k1'?'k1':'u2')];
     return it && num(it.qty)!==null ? it.qty : null;
+  };
+  /* цена из файла — чтобы калькулятор и корзина не расходились с прайсом */
+  window.stockPrice=function(code,steel){
+    if(!LIVE) return null;
+    var it=LIVE[code+'|'+(steel==='k1'?'k1':'u2')];
+    return it && num(it.price)!==null ? it.price : null;
   };
   window.stockDate=function(){ return LIVE && LIVE.__updated || null; };
 

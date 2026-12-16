@@ -1,4 +1,4 @@
-/* УНГС site · v3.25 · 2026-12-10 · копирование почты: значок справа (SITE-55) */
+/* УНГС site · v3.28 · 2026-12-10 · допуски в чертеже (SITE-67) */
 /* Шрифты — в assets/fonts.css: они встроены в CSS, поэтому подмены на ходу нет.
    Собраны скриптом src/tools/build_fonts.py. */
 :root{
@@ -130,7 +130,7 @@ ul{margin:0;padding:0;list-style:none}
 .eyebrow{font-family:var(--mono);font-size:11px;line-height:24px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel2)}
 .sec--dark .eyebrow{color:var(--shell-tx-4)}
 .muted{color:var(--steel)}
-.lead{font-size:16.5px;color:var(--tx-2);max-width:70ch}
+.lead{font-size:17px;color:var(--tx-2);max-width:70ch}
 .sec--dark .lead,.sec--dark .muted{color:var(--shell-tx-3)}
 .mono{font-family:var(--mono)}
 .num{font-variant-numeric:tabular-nums}
@@ -186,7 +186,7 @@ ul{margin:0;padding:0;list-style:none}
 /* Меню: ширина пунктов не зависит от состояния — активный отличается цветом
    и подчёркиванием. Жирный начертание к активному не применяем: любое
    изменение веса меняет ширину пункта и сдвигает весь ряд. */
-.nav{display:none;align-items:stretch;align-self:stretch;gap:0;font-size:13.5px;font-weight:400;color:var(--shell-tx-2)}
+.nav{display:none;align-items:stretch;align-self:stretch;gap:0;font-size:14px;font-weight:400;color:var(--shell-tx-2)}
 .nav a{display:inline-flex;align-items:center;height:100%;padding:0 9px;line-height:1;position:relative;white-space:nowrap}
 .nav a:hover{color:var(--shell-tx)}
 .nav a[aria-current]{color:var(--shell-tx)}
@@ -272,7 +272,7 @@ ul{margin:0;padding:0;list-style:none}
 .hero h1{margin:0;line-height:48px}
 .hero h1 .am{color:var(--amber)}
 /* межстрочный 24px: строки ложатся на линии мелкой сетки */
-.hero__sub{margin-top:0;color:var(--shell-tx-2);font-size:15.5px;line-height:24px;max-width:52ch}
+.hero__sub{margin-top:0;color:var(--shell-tx-2);font-size:16px;line-height:24px;max-width:52ch}
 .hero__facts{display:flex;flex-wrap:wrap;gap:24px;margin-top:0}
 .hero__fact b{display:block;font-size:17px;font-weight:700}
 .hero__fact span{display:block;font-size:12px;color:var(--shell-tx-4)}
@@ -316,10 +316,20 @@ ul{margin:0;padding:0;list-style:none}
 @media (max-width:640px){
   .plaque{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* Штамп чертежа (SITE-66): строка как на настоящем листе — усиливает «сделанность»
+   и убирает ощущение декоративной картинки. */
+.dwg__stamp{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--shell-tx-4);
+  opacity:.75;margin:-2px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--shell-line)}
+/* Дата актуальности цен: сайт с ценами без даты выглядит макетом. */
+.price-asof{display:inline-flex;align-items:center;gap:6px;font:400 11px/1 var(--mono);
+  letter-spacing:.06em;color:var(--tx-3);margin-top:10px}
+.price-asof::before{content:"";width:6px;height:6px;background:var(--ok-solid);border-radius:50%;flex:0 0 auto}
+
 .dwg__top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--shell-tx-4);margin-bottom:6px}
 .dwg__spec{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--shell-line-2);margin-top:10px}
-.dwg__spec div{background:var(--shell-3);padding:8px 10px;font-family:var(--mono);font-size:10.5px;color:var(--shell-tx-3)}
-.dwg__spec b{display:block;color:var(--shell-tx);font-weight:400;font-size:11.5px;margin-top:2px}
+.dwg__spec div{background:var(--shell-3);padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--shell-tx-3)}
+.dwg__spec b{display:block;color:var(--shell-tx);font-weight:400;font-size:12px;margin-top:2px}
 
 /* facts strip — без табличных линий (SITE-47): четыре факта просто стоят
    в ряд, разделители убраны по просьбе Ильи */
@@ -337,12 +347,12 @@ ul{margin:0;padding:0;list-style:none}
 .card--pad{padding:24px}
 .card h3{margin-bottom:6px}
 .card__ico{color:var(--cyan)}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:400;padding:3px 8px;white-space:nowrap;border:1px solid}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:400;padding:3px 8px;white-space:nowrap;border:1px solid}
 .tag--in{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-ln)}
 .tag--order{background:var(--warn-bg);color:var(--warn-tx);border-color:var(--warn-ln)}
 .tag--stock{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-ln)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--ln-1);background:var(--sf);padding:7px 11px;font-size:13.5px;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer}
+.chip{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--ln-1);background:var(--sf);padding:7px 11px;font-size:14px;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer}
 .chip:hover{border-color:var(--amber)}
 .chip b{font-weight:700;font-variant-numeric:tabular-nums}
 .chip span{font-size:12px;color:var(--steel)}
@@ -353,7 +363,7 @@ ul{margin:0;padding:0;list-style:none}
 .tw{overflow-x:auto;border:1px solid var(--ln-1);background:var(--sf-3)}
 table.dim{width:100%;border-collapse:collapse;min-width:660px}
 table.dim th{font:400 12px/1 var(--sans),sans-serif;color:var(--tx-2);text-align:left;padding:11px 14px;background:var(--sf-2);border-bottom:1px solid var(--ln-1);white-space:nowrap}
-table.dim td{padding:11px 14px;border-bottom:1px solid var(--ln-2);font-size:14.5px;font-variant-numeric:tabular-nums}
+table.dim td{padding:11px 14px;border-bottom:1px solid var(--ln-2);font-size:15px;font-variant-numeric:tabular-nums}
 table.dim tbody tr:hover{background:var(--sf-3)}
 /* Строка прайса целиком ведёт на заказ. Ссылка есть в первой ячейке — она работает
    без JS и с клавиатуры; остальная площадь строки перехватывается в site.js.
@@ -372,7 +382,7 @@ tr[data-code]:hover .ask,
 tr[data-code]:focus-within .ask{text-decoration:underline}
 .plink{color:inherit;font-weight:700;border-bottom:1px solid transparent}
 .plink:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.ask{color:var(--amber);font-size:12.5px;white-space:nowrap}
+.ask{color:var(--amber);font-size:13px;white-space:nowrap}
 .ask:hover{text-decoration:underline}
 table.dim .r{text-align:right}
 table.dim tr.hide{display:none}
@@ -389,7 +399,7 @@ table.dim tr.hide{display:none}
 .types::-webkit-scrollbar{display:none}
 .seg--type{display:flex;width:max-content}
 .seg--type button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
-  font-size:13.5px;padding:9px 14px;border-right:1px solid var(--ln-1)}
+  font-size:14px;padding:9px 14px;border-right:1px solid var(--ln-1)}
 .seg--type button:last-child{border-right:0}
 .seg--type button:hover{color:var(--tx-1)}
 .seg--type button[aria-pressed="true"]:hover{color:var(--pn-tx)}
@@ -401,12 +411,12 @@ table.dim tr.hide{display:none}
   padding:2px 5px;border:1px solid var(--ln-1);color:var(--tx-2);vertical-align:1px}
 td .steel{margin-left:6px}
 /* фильтр стали — компактнее типов, стоит в одном ряду с наличием */
-.seg--steel button{font-size:12.5px;padding:8px 11px}
-@media (max-width:560px){.seg--steel button{font-size:11.5px;padding:7px 9px}}
+.seg--steel button{font-size:13px;padding:8px 11px}
+@media (max-width:560px){.seg--steel button{font-size:12px;padding:7px 9px}}
 .types-empty{margin:14px 0 0;padding:16px 18px;border:1px dashed var(--ln-1);background:var(--sf);text-align:center}
 /* На телефоне все четыре типа должны быть видны целиком, без свайпа по ряду */
 @media (max-width:480px){
-  .seg--type button{padding:8px 10px;font-size:12.5px;gap:4px}
+  .seg--type button{padding:8px 10px;font-size:13px;gap:4px}
   .seg--type i{font-size:10px;padding:1px 4px}
 }
 .search{flex:1;min-width:180px}
@@ -430,7 +440,7 @@ select.field{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .out__row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--pn-ln);font-size:14px}
 .out__row span:first-child{color:var(--pn-tx-2)}
 .out__total{margin-top:16px;font-size:30px;font-weight:700;color:var(--pn-accent);font-variant-numeric:tabular-nums}
-.note{font-size:12.5px;color:var(--steel)}
+.note{font-size:13px;color:var(--steel)}
 
 /* footer */
 .ftr{background:var(--shell);color:var(--shell-tx-3);padding:40px 0 22px;font-size:13px}
@@ -523,7 +533,7 @@ table.cart td{vertical-align:middle}
   box-shadow:0 10px 28px rgba(0,0,0,.35);opacity:0;transform:translate(-50%,16px);
   transition:opacity .18s ease,transform .18s ease;pointer-events:none}
 .undo.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.undo__tx{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.undo__tx{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .undo__btn{border:0;background:var(--amber);color:var(--accent-tx);cursor:pointer;
   font:700 13px/1 var(--sans);padding:9px 13px;white-space:nowrap}
 .undo__btn:hover{background:var(--amber2)}
