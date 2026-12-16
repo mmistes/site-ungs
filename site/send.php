@@ -176,6 +176,89 @@ if (!$saved) {
 $recent[] = $now;
 @file_put_contents($rateFile, json_encode($recent), LOCK_EX);
 
+/* Отправка через SMTP ящика домена: так письмо уходит подписанным DKIM и не похоже
+   на рассылку. Если SMTP недоступен или пароль неверный — молча откатываемся на mail().
+   Все переводы строк собраны через chr(), чтобы не зависеть от экранирования. */
+function smtp_send(array $cfg, string $to, string $raw): bool
+{
+    $host = (string)($cfg['smtp_host'] ?? '');
+    if ($host === '') {
+        return false;
+    }
+    $port = (int)($cfg['smtp_port'] ?? 587);
+    $user = (string)($cfg['smtp_user'] ?? '');
+    $pass = (string)($cfg['smtp_pass'] ?? '');
+    /* Конверт должен быть от имени ящика, под которым входим: Timeweb не даёт
+       отправлять письма наружу с чужого адреса (550 5.7.1 на RCPT TO).
+       В заголовке From при этом остаётся noreply — домен тот же, DMARC сходится. */
+    $from = $user !== '' ? $user : (string)($cfg['from'] ?? 'noreply@ungs-ural.ru');
+    $crlf = chr(13) . chr(10);
+
+    $fp = @stream_socket_client('tcp://' . $host . ':' . $port, $errno, $errstr, 15);
+    if (!$fp) {
+        return false;
+    }
+    stream_set_timeout($fp, 20);
+
+    $read = static function () use ($fp): array {
+        $data = '';
+        while (($line = fgets($fp, 1024)) !== false) {
+            $data .= $line;
+            if (strlen($line) < 4 || $line[3] === ' ') {
+                break;
+            }
+        }
+        return [$data, (int)substr($data, 0, 3)];
+    };
+    $say = static function (string $cmd) use ($fp, $crlf): void {
+        fwrite($fp, $cmd . $crlf);
+    };
+
+    [, $code] = $read();
+    if ($code !== 220) { fclose($fp); return false; }
+    $say('EHLO ungs-ural.ru'); [, $code] = $read();
+    if ($code !== 250) { fclose($fp); return false; }
+
+    $say('STARTTLS'); [, $code] = $read();
+    if ($code === 220) {
+        if (!stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
+            fclose($fp);
+            return false;
+        }
+        $say('EHLO ungs-ural.ru'); [, $code] = $read();
+        if ($code !== 250) { fclose($fp); return false; }
+    }
+
+    if ($user !== '') {
+        $say('AUTH LOGIN'); [, $code] = $read();
+        if ($code !== 334) { fclose($fp); return false; }
+        $say(base64_encode($user)); [, $code] = $read();
+        if ($code !== 334) { fclose($fp); return false; }
+        $say(base64_encode($pass)); [, $code] = $read();
+        if ($code !== 235) { fclose($fp); return false; }
+    }
+
+    $say('MAIL FROM:<' . $from . '>'); [, $code] = $read();
+    if ($code !== 250) { fclose($fp); return false; }
+    $say('RCPT TO:<' . $to . '>'); [, $code] = $read();
+    if ($code !== 250 && $code !== 251) { fclose($fp); return false; }
+    $say('DATA'); [, $code] = $read();
+    if ($code !== 354) { fclose($fp); return false; }
+
+    /* строка, начинающаяся с точки, в конце DATA — служебная: её удваиваем */
+    $lines = explode(chr(10), str_replace($crlf, chr(10), $raw));
+    foreach ($lines as $k => $line) {
+        if ($line !== '' && $line[0] === '.') {
+            $lines[$k] = '.' . $line;
+        }
+    }
+    fwrite($fp, implode($crlf, $lines) . $crlf . '.' . $crlf);
+    [, $code] = $read();
+    $say('QUIT');
+    fclose($fp);
+    return $code === 250;
+}
+
 /* ---- письмо ---- */
 $lines = [
     'Заявка с сайта УНГС',
@@ -203,14 +286,24 @@ $body = implode("\n", $lines);
 $subject = '=?UTF-8?B?' . base64_encode(
     ($testMode ? 'ТЕСТ · ' : '') . 'Заявка с сайта — ' . ($product !== '' ? $product : $name)
 ) . '?=';
+/* Reply-To: адрес посетителя, а если он его не указал — наш рабочий ящик.
+   Пустой Reply-To фильтры считают признаком рассылки. */
+$replyTo  = $email !== '' ? $email : (string)($config['to'] ?? 'ungs74@mail.ru');
+$fromAddr = (string)($config['from'] ?? 'noreply@ungs-ural.ru');
 $headers = implode("\r\n", [
-    'From: ' . ($config['from'] ?? 'noreply@ungs-ural.ru'),
-    'Reply-To: ' . $email,
+    'From: УНГС · сайт <' . $fromAddr . '>',
+    'Reply-To: ' . $replyTo,
+    'Message-ID: <' . $lead['id'] . '.' . time() . '@ungs-ural.ru>',
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: 8bit',
 ]);
-$mailOk = @mail($to, $subject, $body, $headers);
+$crlf    = chr(13) . chr(10);
+$rawMail = 'To: ' . $to . $crlf . 'Subject: ' . $subject . $crlf . $headers . $crlf . $crlf . $body;
+$mailOk  = smtp_send($config, $to, $rawMail);
+if (!$mailOk) {
+    $mailOk = @mail($to, $subject, $body, $headers, '-f' . $fromAddr);
+}
 
 /* ---- дубль в Telegram (необязательный) ---- */
 $tgOk = false;
