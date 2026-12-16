@@ -20,3 +20,8 @@ data/audit.log
 data/admin-throttle.json
 data/backups/
 data/debug-*.log
+
+# Отчёты и скриншоты проверок (создаются заново при запуске)
+src/tools/audit_report.txt
+src/tools/browser_report.txt
+src/tools/shots/

@@ -153,16 +153,37 @@ function stock_load(): array
 }
 
 /** Разбор ключа «П35|u2» → [обозначение, исполнение] */
+/* Исполнения: в прайсе бывают не только У2/К1 — есть У1, У3, К3 и другие.
+   В ключе хранится латинский слаг (u2, k3), на экран выводится русская подпись. */
+const STEEL_LABELS = ['u1' => 'У1', 'u2' => 'У2', 'u3' => 'У3', 'k1' => 'К1', 'k2' => 'К2', 'k3' => 'К3'];
+
+/** Произвольное исполнение → слаг: «У3»/«u3» → u3, «К3»/«k3» → k3. */
+function steel_slug(string $raw): string
+{
+    $raw = trim($raw);
+    if ($raw === '') {
+        return 'u2';
+    }
+    $upper = mb_strtoupper($raw);
+    if (preg_match('~^(У|U)\s*(\d{1,2})$~u', $upper, $m)) {
+        return 'u' . $m[2];
+    }
+    if (preg_match('~^(К|K)\s*(\d{1,2})$~u', $upper, $m)) {
+        return 'k' . $m[2];
+    }
+    $latin = preg_replace('~[^a-z0-9]~', '', mb_strtolower($raw));
+    return $latin !== '' ? mb_substr($latin, 0, 6) : 'u2';
+}
+
 function split_key(string $key): array
 {
     $parts = explode('|', $key, 2);
-    $steel = ($parts[1] ?? 'u2') === 'k1' ? 'k1' : 'u2';
-    return [$parts[0] ?? $key, $steel];
+    return [$parts[0] ?? $key, steel_slug((string)($parts[1] ?? 'u2'))];
 }
 
 function steel_label(string $steel): string
 {
-    return $steel === 'k1' ? 'К1' : 'У2';
+    return STEEL_LABELS[$steel] ?? mb_strtoupper($steel);
 }
 
 function backup_stock(): void
@@ -512,6 +533,27 @@ function throttle_reset(string $ip): void
     write_json(THROTTLE_FILE, $data, true);
 }
 
+/* Разрешена ли первичная настройка.
+   Пока в data/ нет файла учёток, админка предлагает создать первую учётку. Если это
+   может сделать любой, кто откроет адрес, — цены и остатки забирает себе первый
+   желающий. Поэтому настройка открывается только по ключу из config.php
+   (admin_setup_key, от 16 символов) в адресе: admin.php?setup=ключ.
+   Нет ключа в настройках — настройка закрыта совсем. */
+function setup_allowed(): bool
+{
+    $cfgFile = __DIR__ . '/config.php';
+    if (!is_file($cfgFile)) {
+        return false;
+    }
+    $cfg = require $cfgFile;
+    $key = is_array($cfg) ? (string)($cfg['admin_setup_key'] ?? '') : '';
+    if (strlen($key) < 16) {
+        return false;
+    }
+    $given = (string)($_GET['setup'] ?? $_POST['setup_key'] ?? '');
+    return $given !== '' && hash_equals($key, $given);
+}
+
 /* ─────────────────────────────── POST-действия ────────────────────────── */
 
 $user = current_user();
@@ -532,6 +574,7 @@ if (!$user) {
 }
 
 $needSetup = !is_file(ADMIN_FILE);
+$setupOpen = setup_allowed();
 
 /* В сессии может остаться логин, которого уже нет в файле (например, после
    аварийного сброса data/admins.php). Такую сессию считаем недействительной. */
@@ -560,6 +603,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($action === 'setup') {
         if (!$needSetup) {
             redirect();
+        }
+        if (!$setupOpen) {
+            http_response_code(403);
+            exit('Первичная настройка закрыта: добавьте admin_setup_key в config.php и откройте admin.php?setup=ключ');
         }
         $login = trim((string)($_POST['login'] ?? ''));
         $email = trim((string)($_POST['email'] ?? ''));
@@ -619,9 +666,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             redirect();
         }
         throttle_reset($ip);
+        audit((string)$found['login'], 'auth.password', [['k' => 'password', 'note' => 'верный пароль']]);
+
+        /* Учётка без приложения-аутентификатора: только пароль. Заводится для директора —
+           ему важна простота входа, лишние шаги только отпугивают. Риск снижен паролем
+           от 10 символов и HTTPS; если станет некомфортно — включается приложение. */
+        if (array_key_exists('totp', $found) && $found['totp'] === false) {
+            session_regenerate_id(true);
+            $_SESSION['user'] = (string)$found['login'];
+            device_new((string)$found['login']);
+            audit((string)$found['login'], 'auth.login', [['k' => 'password', 'note' => 'вход без приложения']]);
+            send_mail((string)$found['email'], 'Вход в админку УНГС',
+                "Выполнен вход в админку УНГС.\n\nВремя: " . date('d.m.Y H:i') . "\nIP: {$ip}\n\n"
+                . "Если это были не вы — смените пароль и удалите data/admins.php на сервере.");
+            flash('Вы вошли.');
+            redirect();
+        }
+
         $_SESSION['pending'] = (string)$found['login'];
         $_SESSION['stage']   = empty($found['secret']) ? 'totp_setup' : 'totp';
-        audit((string)$found['login'], 'auth.password', [['k' => 'password', 'note' => 'верный пароль']]);
         redirect();
     }
 
@@ -809,7 +872,7 @@ IP: {$ip}
     /* 5. добавить позицию */
     if ($action === 'add') {
         $code  = trim((string)($_POST['code'] ?? ''));
-        $steel = ($_POST['steel'] ?? 'u2') === 'k1' ? 'k1' : 'u2';
+        $steel = steel_slug((string)($_POST['steel'] ?? 'u2'));
         $price = str_replace(',', '.', trim((string)($_POST['price'] ?? '')));
         $qty   = trim((string)($_POST['qty'] ?? '0'));
 
@@ -900,6 +963,8 @@ IP: {$ip}
             'hash'     => password_hash($pass, PASSWORD_DEFAULT),
             'secret'   => '',
             'recovery' => [],
+            /* галочка «вход только по паролю»: для директора, чтобы не возиться с приложением */
+            'totp'     => empty($_POST['no_totp']),
             'added'    => date('c'),
         ];
         if (!admins_save($users)) {
@@ -928,9 +993,279 @@ function plural(int $n, string $one, string $few, string $many): string
     return $many;
 }
 
+/* ─────────────── Excel: выгрузка и загрузка цен и остатков ───────────────
+   Своя запись xlsx: на хостинге есть ZipArchive, а тянуть PHPExcel ради четырёх
+   колонок нет смысла. Тот же файл служит формой для обратной загрузки. */
+
+function xlsx_esc(string $s): string
+{
+    return htmlspecialchars($s, ENT_QUOTES | ENT_XML1, 'UTF-8');
+}
+
+function xlsx_cell(string $ref, $value): string
+{
+    if ($value === null || $value === '') {
+        return '';
+    }
+    if (is_int($value) || is_float($value)) {
+        return '<c r="' . $ref . '"><v>' . $value . '</v></c>';
+    }
+    return '<c r="' . $ref . '" t="inlineStr"><is><t>' . xlsx_esc((string)$value) . '</t></is></c>';
+}
+
+function xlsx_build(array $items): string
+{
+    $rows = [['Позиция', 'Исполнение', 'Цена, ₽', 'Остаток, шт']];
+    foreach ($items as $key => $it) {
+        [$code, $steel] = split_key((string)$key);
+        $rows[] = [$code, steel_label($steel), (float)($it['price'] ?? 0), (int)($it['qty'] ?? 0)];
+    }
+    $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        . '<cols><col min="1" max="1" width="16" customWidth="1"/>'
+        . '<col min="2" max="2" width="14" customWidth="1"/>'
+        . '<col min="3" max="4" width="14" customWidth="1"/></cols><sheetData>';
+    foreach ($rows as $r => $cells) {
+        $sheet .= '<row r="' . ($r + 1) . '">';
+        foreach ($cells as $c => $value) {
+            $sheet .= xlsx_cell(chr(65 + $c) . ($r + 1), $value);
+        }
+        $sheet .= '</row>';
+    }
+    $sheet .= '</sheetData></worksheet>';
+
+    $parts = [
+        '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            . '<Default Extension="xml" ContentType="application/xml"/>'
+            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            . '</Types>',
+        '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            . '</Relationships>',
+        'xl/workbook.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+            . 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<sheets><sheet name="Остатки" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            . '</Relationships>',
+        'xl/worksheets/sheet1.xml' => $sheet,
+    ];
+
+    $tmp = tempnam(sys_get_temp_dir(), 'ungsxlsx');
+    $zip = new ZipArchive();
+    if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
+        return '';
+    }
+    foreach ($parts as $name => $content) {
+        $zip->addFromString($name, $content);
+    }
+    $zip->close();
+    $bytes = (string)file_get_contents($tmp);
+    @unlink($tmp);
+    return $bytes;
+}
+
+/** Читает нашу же книгу: строка → [код, исполнение, цена, остаток]. */
+function xlsx_rows(string $path): array
+{
+    $zip = new ZipArchive();
+    if ($zip->open($path) !== true) {
+        return [];
+    }
+    $sheet = (string)$zip->getFromName('xl/worksheets/sheet1.xml');
+    $sharedRaw = $zip->getFromName('xl/sharedStrings.xml');
+    $zip->close();
+    if ($sheet === '') {
+        return [];
+    }
+    $shared = [];
+    if ($sharedRaw) {
+        $sx = @simplexml_load_string($sharedRaw);
+        if ($sx) {
+            foreach ($sx->si as $si) {
+                $shared[] = (string)($si->t ?? '');
+            }
+        }
+    }
+    $xml = @simplexml_load_string($sheet);
+    if (!$xml) {
+        return [];
+    }
+    $out = [];
+    foreach ($xml->sheetData->row as $row) {
+        $cells = [];
+        foreach ($row->c as $c) {
+            $col = preg_replace('~[0-9]+~', '', (string)$c['r']);
+            $type = (string)$c['t'];
+            if ($type === 'inlineStr') {
+                $value = (string)$c->is->t;
+            } elseif ($type === 's') {
+                $value = $shared[(int)$c->v] ?? '';
+            } else {
+                $value = (string)$c->v;
+            }
+            $cells[$col] = trim($value);
+        }
+        if (isset($cells['A']) && $cells['A'] !== '') {
+            $out[] = [$cells['A'], $cells['B'] ?? '', $cells['C'] ?? '', $cells['D'] ?? ''];
+        }
+    }
+    return $out;
+}
+
+/* выгрузка: admin.php?export=xlsx */
+if (isset($_GET['export']) && $user) {
+    $snap  = stock_load();
+    $bytes = xlsx_build((array)($snap['items'] ?? []));
+    header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    header('Content-Disposition: attachment; filename="ungs-ostaki-' . date('Y-m-d') . '.xlsx"');
+    header('Content-Length: ' . strlen($bytes));
+    echo $bytes;
+    exit;
+}
+
+/* загрузка: тот же файл после правки */
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $action === 'import' && $user) {
+    if (!csrf_ok()) {
+        flash('Страница устарела. Обновите её и повторите.');
+        redirect();
+    }
+    $file = $_FILES['file'] ?? null;
+    if (!$file || (int)($file['error'] ?? 1) !== UPLOAD_ERR_OK) {
+        flash('Файл не загрузился. Попробуйте ещё раз.');
+        redirect();
+    }
+    if ((int)$file['size'] > 3 * 1024 * 1024) {
+        flash('Файл больше 3 МБ — это не наш шаблон.');
+        redirect();
+    }
+    $parsed = xlsx_rows((string)$file['tmp_name']);
+    if (!$parsed) {
+        flash('Не удалось прочитать файл. Скачайте форму с этой страницы и заполните её.');
+        redirect();
+    }
+
+    $snap   = stock_load();
+    $items  = (array)($snap['items'] ?? []);
+    $changes = [];
+    $unknown = [];
+
+    foreach ($parsed as $n => $row) {
+        if ($n === 0 && mb_strtolower((string)$row[0]) === 'позиция') {
+            continue;                       // строка заголовка
+        }
+        $code  = trim((string)$row[0]);
+        $steelRaw = mb_strtoupper(trim((string)$row[1]));
+        $steel = steel_slug((string)$row[1]);
+        $price = trim(str_replace([' ', ','], ['', '.'], (string)$row[2]));
+        $qty   = trim((string)$row[3]);
+        if ($code === '' || !is_numeric($price) || !preg_match('~^\d+$~', $qty)) {
+            continue;
+        }
+        $key = $code . '|' . $steel;
+        if (!isset($items[$key])) {
+            $unknown[] = $code . ' ' . steel_label($steel);
+            continue;
+        }
+        $newPrice = round((float)$price, 2);
+        $newQty   = (int)$qty;
+        if ($newPrice > 10_000_000 || $newQty > 1_000_000) {
+            continue;
+        }
+        $oldPrice = $items[$key]['price'] ?? null;
+        $oldQty   = $items[$key]['qty'] ?? null;
+        if ((float)$oldPrice === $newPrice && (int)$oldQty === $newQty) {
+            continue;
+        }
+        $items[$key] = ['qty' => $newQty, 'price' => $newPrice];
+        $changes[] = ['k' => $key, 'price' => [$oldPrice, $newPrice], 'qty' => [$oldQty, $newQty]];
+    }
+
+    if (!$changes) {
+        flash('В файле нет отличий от текущих цен и остатков.'
+            . ($unknown ? ' Не найдены в учёте: ' . implode(', ', array_slice($unknown, 0, 5)) : ''));
+        redirect();
+    }
+
+    backup_stock();
+    $snap['items']   = $items;
+    $snap['updated'] = date('Y-m-d');
+    $snap['source']  = 'загрузка Excel (' . mb_substr((string)($file['name'] ?? ''), 0, 60) . ')';
+    if (!write_json(STOCK_FILE, $snap)) {
+        flash('Не удалось записать data/stock.json: проверьте права на папку data/.');
+        redirect();
+    }
+    audit($user, 'stock.import', $changes);
+    flash('Из файла обновлено строк: ' . count($changes) . '.'
+        . ($unknown ? ' Пропущены незнакомые позиции: ' . implode(', ', array_slice($unknown, 0, 5)) . '.' : ''));
+    redirect();
+}
+
+/* смена своего пароля из админки */
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $action === 'pass_change' && $user) {
+    if (!csrf_ok()) {
+        flash('Страница устарела. Обновите её и повторите.');
+        redirect();
+    }
+    $old = (string)($_POST['pass_old'] ?? '');
+    $new1 = (string)($_POST['pass_new1'] ?? '');
+    $new2 = (string)($_POST['pass_new2'] ?? '');
+    $users = admins_load();
+    $idx = null;
+    foreach ($users as $i => $u) {
+        if ((string)$u['login'] === $user) {
+            $idx = $i;
+        }
+    }
+    if ($idx === null) {
+        flash('Учётная запись не найдена.');
+        redirect();
+    }
+    if (!password_verify($old, (string)($users[$idx]['hash'] ?? ''))) {
+        flash('Текущий пароль не подошёл.');
+        redirect();
+    }
+    if (mb_strlen($new1) < 10) {
+        flash('Новый пароль короче 10 символов.');
+        redirect();
+    }
+    if ($new1 !== $new2) {
+        flash('Новые пароли не совпадают.');
+        redirect();
+    }
+    if ($new1 === $old) {
+        flash('Новый пароль совпадает с текущим.');
+        redirect();
+    }
+    $users[$idx]['hash'] = password_hash($new1, PASSWORD_DEFAULT);
+    if (!admins_save($users)) {
+        flash('Не удалось сохранить пароль: проверьте права на папку data/.');
+        redirect();
+    }
+    /* старые доверенные устройства больше не должны пускать без пароля */
+    device_forget_user($user);
+    audit($user, 'user.password', [['k' => $user, 'note' => 'смена своего пароля']]);
+    send_mail((string)($users[$idx]['email'] ?? ''), 'Пароль в админке УНГС изменён',
+        "Пароль от админки УНГС изменён.\n\nВремя: " . date('d.m.Y H:i')
+        . "\nIP: " . (string)($_SERVER['REMOTE_ADDR'] ?? '') . "\n\n"
+        . "Все доверенные устройства отключены.\n"
+        . "Если это были не вы — сразу напишите администратору сайта.");
+    flash('Пароль изменён. Доверенные устройства отключены — на них нужно войти заново.');
+    redirect();
+}
+
 /* ───────────────────────────────── разметка ───────────────────────────── */
 
 $needSetup = !is_file(ADMIN_FILE);
+if ($needSetup && !$setupOpen) {
+    http_response_code(403);
+}
 
 /* Первичная настройка 2FA: секрет и резервные коды создаём один раз и показываем */
 $setupSecrets = null;
@@ -949,6 +1284,21 @@ if (!$user && $stage === 'totp_setup' && $pending !== '') {
             }
             admins_save($users);
             $_SESSION['show_recovery'] = $r['plain'];
+
+            /* Резервные коды сразу уходят на почту: набирать 32 символа ключа руками
+               тяжело, а коды нужно сохранить до того, как закроется страница.
+               В письме просим распечатать или сохранить и удалить письмо. */
+            $codesForMail = implode("\n", (array)$r['plain']);
+            @send_mail((string)($found['email'] ?? ''), 'Резервные коды админки УНГС',
+                "Резервные коды для входа в админку УНГС\n\n"
+                . $codesForMail . "\n\n"
+                . "Каждый код срабатывает один раз и заменяет код из приложения,\n"
+                . "если телефон потерялся или недоступен.\n\n"
+                . "Что сделать сейчас:\n"
+                . "1. Распечатайте это письмо или перепишите коды в надёжное место.\n"
+                . "2. Удалите письмо из почты — в переписке коды хранить нельзя.\n\n"
+                . "Админка: https://ungs-ural.ru/admin.php\n");
+
             $found['secret'] = $s['b32'];
         }
         $setupSecrets = [
@@ -1012,12 +1362,19 @@ uksort($rows, static function ($a, $b) {
   input[type=text],input[type=password],input[type=number],input[type=email],input[type=search]{width:100%;padding:9px 11px;
     background:var(--sf2);border:1px solid var(--ln);border-radius:6px;color:var(--tx);font-size:15px}
   input:focus{outline:2px solid var(--am);outline-offset:1px}
-  .btn{display:inline-block;padding:9px 16px;border-radius:6px;border:1px solid var(--ln);
-    background:var(--sf2);color:var(--tx);font-size:15px;cursor:pointer;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;
+    border-radius:6px;border:1px solid var(--ln);line-height:1.2;
+    background:var(--sf2);color:var(--tx);font-size:15px;cursor:pointer;text-decoration:none;
+    box-sizing:border-box;font-family:inherit}
   .btn:hover{border-color:var(--am)}
   .btn--am{background:var(--am);border-color:var(--am);color:#1a1206;font-weight:600}
-  .btn--sm{padding:5px 10px;font-size:13px}
+  .btn--sm{padding:0 12px;height:32px;font-size:13px}
   .btn--err{color:var(--err);border-color:#4a2a2d}
+  /* в шапке и на строке файлов кнопки разной природы (a, label, button):
+     высота и выравнивание заданы жёстко, иначе одна стоит на пиксель выше другой */
+  .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .who form{display:inline-flex;align-items:center;margin:0}
+  .filebar .btn,.search .btn{height:32px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
   .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
@@ -1046,7 +1403,19 @@ uksort($rows, static function ($a, $b) {
     .tbl-scroll{max-height:none}
     td.q input{max-width:80px}
   }
+  /* фильтры и обмен файлами */
+  .flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+  .flt__lbl{font-size:12.5px;color:var(--tx-3);letter-spacing:.04em;text-transform:uppercase}
+  .flt__btn{border:1px solid var(--ln);background:var(--sf2);color:var(--tx-2);border-radius:999px;
+    padding:5px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+  .flt__btn:hover{border-color:var(--am)}
+  .flt__btn[aria-pressed="true"]{background:var(--am);border-color:var(--am);color:#111;font-weight:600}
+  .filebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+  .dropzone{border:2px dashed var(--ln);border-radius:10px;padding:14px 16px;margin:0 0 14px;
+    font-size:13.5px;color:var(--tx-3);text-align:center;transition:border-color .15s,background .15s}
+  .dropzone.is-over{border-color:var(--am);background:rgba(192,139,46,.08);color:var(--tx-1)}
 </style>
+<script src="assets/qr.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1076,7 +1445,22 @@ uksort($rows, static function ($a, $b) {
     </div>
   <?php endif; ?>
 
-<?php if ($needSetup): ?>
+<?php if ($needSetup && !$setupOpen): ?>
+  <h2>Настройка закрыта</h2>
+  <div class="card" style="max-width:560px">
+    <p class="hint" style="margin-top:0">
+      Учёток пока нет, а создавать их без ключа нельзя: иначе первый, кто откроет этот адрес,
+      получит доступ к ценам и остаткам.
+    </p>
+    <p class="hint">
+      Как открыть: в <code>config.php</code> добавьте строку<br>
+      <code>'admin_setup_key' =&gt; 'ключ из 16 и более символов',</code><br>
+      затем откройте <code>admin.php?setup=ваш ключ</code> — появится форма создания администратора.
+      Когда учётки созданы, ключ из настроек лучше убрать.
+    </p>
+  </div>
+
+<?php elseif ($needSetup): ?>
   <h2>Первый запуск: создайте администратора</h2>
   <div class="card" style="max-width:460px">
     <p class="hint">Пароль — первый фактор, код из приложения-аутентификатора — второй.
@@ -1107,25 +1491,48 @@ uksort($rows, static function ($a, $b) {
   <h2>Подключите приложение-аутентификатор</h2>
   <div class="card" style="max-width:640px">
     <p class="hint" style="margin-top:0">
-      Поставьте на телефон Google Authenticator, Яндекс Ключ, Aegis или 1Password
-      и добавьте ключ вручную (в приложении — «Ввести ключ вручную»).
+      Откройте <b>Яндекс Ключ</b> (подойдёт и Google Authenticator, Aegis, 1Password),
+      нажмите «Добавить» → «Сканировать QR-код» и наведите камеру на квадрат ниже.
     </p>
-    <p>Ключ:</p>
-    <p style="font-family:var(--mono);font-size:20px;letter-spacing:.12em;background:var(--sf2);
-              border:1px solid var(--ln);border-radius:6px;padding:12px 14px;word-break:break-all">
-      <?= e(chunk_split((string)$setupSecrets['b32'], 4, ' ')) ?>
-    </p>
-    <p class="hint">Ссылка для телефона:
-      <a href="<?= e((string)$setupSecrets['uri']) ?>">открыть otpauth-ссылку</a></p>
+    <div id="qr" style="background:#fff;padding:10px;border-radius:8px;display:inline-block;line-height:0"></div>
+    <style>#qr svg{display:block;width:220px;height:220px}</style>
+    <script>
+      (function () {
+        var box = document.getElementById('qr');
+        try {
+          var qr = qrcode(0, 'M');
+          qr.addData(<?= json_encode((string)$setupSecrets['uri'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>);
+          qr.make();
+          /* scalable:true давал svg без размеров — на экране оставался пустой белый прямоугольник. */
+          box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 4 });
+        } catch (e) {
+          box.style.color = '#B00020';
+          box.style.fontSize = '14px';
+          box.textContent = 'QR не построился: ' + e.message + '. Откройте блок ниже и введите ключ вручную.';
+        }
+      })();
+    </script>
+
+    <details style="margin-top:16px">
+      <summary>Камера не читает — ввести ключ вручную</summary>
+      <p class="hint">В приложении выберите «Ввести ключ вручную» и наберите эти символы
+        (пробелы для читаемости, вводить их не нужно):</p>
+      <p style="font-family:var(--mono);font-size:18px;letter-spacing:.1em;background:var(--sf2);
+                border:1px solid var(--ln);border-radius:6px;padding:12px 14px;word-break:break-all">
+        <?= e(chunk_split((string)$setupSecrets['b32'], 4, ' ')) ?>
+      </p>
+      <p class="hint">Ссылка для телефона (скопируйте и откройте в браузере телефона):<br>
+        <span style="word-break:break-all;font-size:12px"><?= e((string)$setupSecrets['uri']) ?></span></p>
+    </details>
 
     <?php if (!empty($setupSecrets['recovery'])): ?>
       <h2 style="margin-top:24px">Резервные коды</h2>
-      <p class="hint">Сохраните их в надёжном месте: каждый срабатывает один раз,
-        если телефон потеряется. Показаны только сейчас.</p>
+      <p class="hint">Каждый срабатывает один раз, если телефон потеряется.
+        <b>Эти же коды отправлены на вашу почту.</b> Распечатайте их или сохраните
+        в менеджере паролей — и удалите письмо из почты.</p>
       <p style="font-family:var(--mono);font-size:16px;line-height:1.9;background:var(--sf2);
                 border:1px solid var(--ln);border-radius:6px;padding:12px 14px;white-space:pre-line">
-        <?= e(implode("
-", (array)$setupSecrets['recovery'])) ?>
+        <?= e(implode("\n", (array)$setupSecrets['recovery'])) ?>
       </p>
     <?php endif; ?>
 
@@ -1209,8 +1616,43 @@ uksort($rows, static function ($a, $b) {
   <form method="post" id="stockForm">
     <input type="hidden" name="action" value="save">
     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-    <div class="search">
-      <input type="text" id="find" placeholder="Поиск по обозначению…" autocomplete="off">
+    <div class="search" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;max-width:none">
+      <input type="text" id="find" placeholder="Поиск по обозначению…" autocomplete="off" style="max-width:260px">
+      <button class="btn btn--sm" type="button" id="btnExport">Скачать Excel</button>
+      <button class="btn btn--sm" type="button" id="btnImport">Загрузить Excel</button>
+      <input id="xlsFile" type="file" name="file" accept=".xlsx" form="importForm" hidden>
+    </div>
+    <form method="post" id="importForm" action="admin.php" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="import">
+      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+    </form>
+    <div class="dropzone" id="dropzone">
+      Перетащите сюда файл <b>ungs-ostaki-….xlsx</b> после правки — цены и остатки обновятся сразу.
+    </div>
+    <div class="flt">
+      <span class="flt__lbl">Тип</span>
+      <button type="button" class="flt__btn" data-type="all" aria-pressed="true">Все</button>
+      <button type="button" class="flt__btn" data-type="p" aria-pressed="false">П</button>
+      <button type="button" class="flt__btn" data-type="pf" aria-pressed="false">Пф</button>
+      <button type="button" class="flt__btn" data-type="bh" aria-pressed="false">БХ</button>
+      <span class="flt__lbl" style="margin-left:10px">Исполнение</span>
+      <button type="button" class="flt__btn" data-steel="all" aria-pressed="true">Все</button>
+      <?php
+      /* кнопки исполнений строим по данным: появится К3 — появится и кнопка */
+      $steelSet = [];
+      foreach ($rows as $key => $it) {
+          [$c, $s] = split_key((string)$key);
+          $steelSet[$s] = steel_label($s);
+      }
+      /* углеродистые (У) раньше нержавеющих (К), внутри — по номеру */
+      uksort($steelSet, static function ($a, $b) {
+          $ga = $a[0] === 'k' ? 1 : 0;
+          $gb = $b[0] === 'k' ? 1 : 0;
+          return $ga === $gb ? strnatcmp($a, $b) : $ga <=> $gb;
+      });
+      foreach ($steelSet as $slug => $label): ?>
+        <button type="button" class="flt__btn" data-steel="<?= e($slug) ?>" aria-pressed="false"><?= e($label) ?></button>
+      <?php endforeach; ?>
     </div>
     <div class="tbl-scroll">
       <table id="stockTable">
@@ -1225,10 +1667,13 @@ uksort($rows, static function ($a, $b) {
         </thead>
         <tbody>
         <?php foreach ($rows as $key => $it):
-            [$code, $steel] = split_key((string)$key); ?>
-          <tr data-search="<?= e(mb_strtolower($code)) ?>">
+            [$code, $steel] = split_key((string)$key);
+            $type = preg_match('~^Пф~u', $code) ? 'pf'
+                : (preg_match('~^П~u', $code) ? 'p'
+                : (preg_match('~^БХ~u', $code) ? 'bh' : 'other')); ?>
+          <tr data-search="<?= e(mb_strtolower($code)) ?>" data-type="<?= e($type) ?>" data-steel="<?= e($steel) ?>">
             <td class="code"><?= e($code) ?></td>
-            <td><span class="tag <?= $steel === 'k1' ? 'tag--k1' : '' ?>"><?= steel_label($steel) ?></span></td>
+            <td><span class="tag <?= str_starts_with($steel, 'k') ? 'tag--k1' : '' ?>"><?= e(steel_label($steel)) ?></span></td>
             <td class="p"><input type="number" step="0.01" min="0" name="p[<?= e($key) ?>]" value="<?= e((string)($it['price'] ?? '')) ?>" inputmode="decimal"></td>
             <td class="q"><input type="number" step="1" min="0" name="q[<?= e($key) ?>]" value="<?= e((string)($it['qty'] ?? '0')) ?>" inputmode="numeric"></td>
             <td>
@@ -1265,12 +1710,16 @@ uksort($rows, static function ($a, $b) {
         <label for="a_code">Обозначение</label>
         <input id="a_code" type="text" name="code" placeholder="П58 или БХ160" required>
       </div>
-      <div style="flex:0 1 130px">
+      <div style="flex:0 1 170px">
         <label for="a_steel">Исполнение</label>
-        <select id="a_steel" name="steel" style="width:100%;padding:9px 11px;background:var(--sf2);border:1px solid var(--ln);border-radius:6px;color:var(--tx);font-size:15px">
-          <option value="u2">У2 · углеродистая</option>
-          <option value="k1">К1 · 12Х18Н9Т</option>
-        </select>
+        <input id="a_steel" type="text" name="steel" list="steelList" value="У2"
+               placeholder="У2, К1, К3…" autocomplete="off"
+               title="Можно вписать любое: У1, У3, К1, К3 или своё обозначение">
+        <datalist id="steelList">
+          <?php foreach (STEEL_LABELS as $slug => $label): ?>
+            <option value="<?= e($label) ?>">
+          <?php endforeach; ?>
+        </datalist>
       </div>
       <div style="flex:0 1 130px">
         <label for="a_price">Цена, ₽</label>
@@ -1290,15 +1739,43 @@ uksort($rows, static function ($a, $b) {
     </p>
   </div>
 
+  <h2>Настройки</h2>
+  <div class="card" style="max-width:560px">
+    <p class="hint" style="margin-top:0">
+      Смена пароля для <b><?= e($user) ?></b>. После смены все доверенные устройства
+      отключаются — на них придётся войти заново.
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="pass_change">
+      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+      <div style="margin-bottom:12px">
+        <label for="p_old">Текущий пароль</label>
+        <input id="p_old" type="password" name="pass_old" autocomplete="current-password" required>
+      </div>
+      <div style="margin-bottom:12px">
+        <label for="p_new1">Новый пароль (от 10 символов)</label>
+        <input id="p_new1" type="password" name="pass_new1" autocomplete="new-password" required>
+      </div>
+      <div style="margin-bottom:14px">
+        <label for="p_new2">Новый пароль ещё раз</label>
+        <input id="p_new2" type="password" name="pass_new2" autocomplete="new-password" required>
+      </div>
+      <button class="btn btn--am" type="submit">Сменить пароль</button>
+    </form>
+  </div>
+
   <h2>Пользователи</h2>
   <div class="card">
     <p class="hint" style="margin-top:0">
       Учётки:
       <?= e(implode('; ', array_map(static fn($u) => (string)$u['login'] . ' — ' . (string)($u['email'] ?? 'без почты')
-          . (empty($u['secret']) ? ' (приложение не подключено)' : ''), $users))) ?>
+          . (array_key_exists('totp', $u) && $u['totp'] === false
+                ? ' (вход по паролю)'
+                : (empty($u['secret']) ? ' (приложение не подключено)' : '')), $users))) ?>
     </p>
-    <p class="hint">Новый пользователь при первом входе подключит своё приложение
-      по ключу, который покажет админка.</p>
+    <p class="hint">Новый пользователь по умолчанию при первом входе подключит
+      приложение-аутентификатор (QR-код покажет админка).
+      Галочка ниже — для тех, кому нужен вход только по паролю: так заводится директор.</p>
     <form method="post" class="row">
       <input type="hidden" name="action" value="user_add">
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
@@ -1313,6 +1790,12 @@ uksort($rows, static function ($a, $b) {
       <div style="flex:1 1 180px">
         <label for="u_pass">Пароль (от 10 символов)</label>
         <input id="u_pass" type="password" name="pass" autocomplete="new-password" required>
+      </div>
+      <div style="flex:1 1 100%">
+        <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0">
+          <input type="checkbox" name="no_totp" value="1" style="width:auto;margin:0">
+          <span>Вход только по паролю, без приложения (для директора)</span>
+        </label>
       </div>
       <div>
         <button class="btn" type="submit">Добавить пользователя</button>
@@ -1363,14 +1846,75 @@ uksort($rows, static function ($a, $b) {
     var find = document.getElementById('find');
     var form = document.getElementById('stockForm');
     var dirty = document.getElementById('dirty');
-    if (find) {
-      find.addEventListener('input', function () {
-        var q = find.value.trim().toLowerCase();
-        [].forEach.call(document.querySelectorAll('#stockTable tbody tr'), function (tr) {
-          tr.style.display = (!q || tr.getAttribute('data-search').indexOf(q) !== -1) ? '' : 'none';
-        });
+    var rows = [].slice.call(document.querySelectorAll('#stockTable tbody tr'));
+    var type = 'all';
+    var steel = 'all';
+
+    function applyFilter() {
+      var q = find ? find.value.trim().toLowerCase() : '';
+      rows.forEach(function (tr) {
+        var okText = !q || tr.getAttribute('data-search').indexOf(q) !== -1;
+        var okType = type === 'all' || tr.getAttribute('data-type') === type;
+        var okSteel = steel === 'all' || tr.getAttribute('data-steel') === steel;
+        tr.style.display = (okText && okType && okSteel) ? '' : 'none';
       });
     }
+
+    if (find) { find.addEventListener('input', applyFilter); }
+
+    [].forEach.call(document.querySelectorAll('.flt__btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        var group = btn.hasAttribute('data-type') ? 'data-type' : 'data-steel';
+        if (group === 'data-type') { type = btn.getAttribute('data-type'); }
+        else { steel = btn.getAttribute('data-steel'); }
+        [].forEach.call(document.querySelectorAll('.flt__btn[' + group + ']'), function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        applyFilter();
+      });
+    });
+
+    /* перетаскивание файла в таблицу: сразу отправляет форму загрузки */
+    var zone = document.getElementById('dropzone');
+    var input = document.getElementById('xlsFile');
+    var imp = document.getElementById('importForm');
+    var btnExp = document.getElementById('btnExport');
+    var btnImp = document.getElementById('btnImport');
+    if (btnExp) { btnExp.addEventListener('click', function () { window.location.href = 'admin.php?export=xlsx'; }); }
+    if (btnImp && input) { btnImp.addEventListener('click', function () { input.click(); }); }
+    if (zone && input && imp) {
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) {
+          e.preventDefault();
+          zone.classList.add('is-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        zone.addEventListener(ev, function () { zone.classList.remove('is-over'); });
+      });
+      zone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        if (!e.dataTransfer || !e.dataTransfer.files.length) { return; }
+        var f = e.dataTransfer.files[0];
+        if (!/\.xlsx$/i.test(f.name)) {
+          zone.textContent = 'Нужен файл .xlsx — скачайте форму кнопкой «Скачать Excel».';
+          return;
+        }
+        var dt = new DataTransfer();
+        dt.items.add(f);
+        input.files = dt.files;
+        zone.textContent = 'Загружаю ' + f.name + '…';
+        imp.submit();
+      });
+      /* кнопка «Загрузить Excel»: выбрали файл — сразу отправляем */
+      input.addEventListener('change', function () {
+        if (input.files && input.files.length) {
+          zone.textContent = 'Загружаю ' + input.files[0].name + '…';
+          imp.submit();
+        }
+      });
+    }
+
     if (form) {
       form.addEventListener('input', function () { dirty.textContent = 'есть несохранённые правки'; });
       window.addEventListener('beforeunload', function (ev) {
