@@ -11,3 +11,12 @@ __pycache__/
 *.pyc
 # Заявки с формы — только на сервере
 leads/
+
+# Админка: то, что создаётся на сервере и не должно попасть в git
+data/admins.php
+data/devices.php
+data/login-codes.php
+data/audit.log
+data/admin-throttle.json
+data/backups/
+data/debug-*.log

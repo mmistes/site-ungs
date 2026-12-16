@@ -19,3 +19,7 @@ ungs-icons-steel/
 
 # Пакет для выкладки собирается скриптом, в git не нужен
 site/dist/
+site/dist.zip
+
+# Доступы: пароли не в git
+.secrets/

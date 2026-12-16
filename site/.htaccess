@@ -45,9 +45,35 @@
 # На VPS с nginx папку src/ просто не копируем в корень сайта.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Один адрес у страницы: www.ungs-ural.ru → ungs-ural.ru (canonical без www).
+  # Иначе поисковик видит два сайта с одинаковым содержимым.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
   RewriteRule ^src/ - [F,L]
+  RewriteRule ^data/backups/ - [F,L]
   RewriteRule ^leads/ - [F,L]
   RewriteRule ^config(-example)?\.php$ - [F,L]
+</IfModule>
+
+# Приватные файлы админки: учётки (хеши паролей), журнал, счётчик попыток входа.
+# Двойная защита: здесь и префиксом `<?php exit;` внутри самого файла.
+<FilesMatch "^(admins\.php|login-codes\.php|devices\.php|audit\.log|admin-throttle\.json|debug-codes\.log|debug-mail\.log)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Список файлов в папке не показываем (виртуальный хостинг любит его включать).
+# Если после заливки сайт отдаёт 500 — хостинг запрещает эту директиву:
+# удалить строку, список файлов всё равно не критичен (папки без index).
+<IfModule mod_autoindex.c>
+  Options -Indexes
 </IfModule>
 
 # nginx (эквивалент):

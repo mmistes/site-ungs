@@ -23,11 +23,12 @@ SITE = Path(__file__).resolve().parents[2]
 DIST = SITE / "dist"
 
 INCLUDE_FILES = [
-    "404.html", "apple-touch-icon.png", "cart.html", "contacts.html", "custom.html",
-    "favicon.ico", "index.html", "order.html", "price.html",
-    "privacy.html", "prokladki-bx.html", "prokladki-p.html", "prokladki-pf.html",
+    "admin.php", "apple-touch-icon.png", "favicon.ico",
     "robots.txt", "send.php", "sitemap.xml", ".htaccess",
 ]
+# Все страницы берём по маске: пока список был ручным, новая страница могла
+# не попасть в архив — и на хостинге получался 404 при рабочей сборке.
+INCLUDE_FILES += [p.name for p in sorted(SITE.glob("*.html")) if not p.name.startswith("_")]
 INCLUDE_DIRS = ["assets", "data"]
 
 
@@ -67,6 +68,14 @@ def main() -> int:
                     changed += 1
         print(f"домен заменён на {domain} в {changed} файлах")
 
+
+    # roadmap/ — графика для README и документов, на сервере не нужна (~1 МБ)
+    for extra in ("assets/roadmap",):
+        target = DIST / extra
+        if target.exists():
+            shutil.rmtree(target)
+            print(f"исключено из пакета: {extra}")
+
     total = sum(f.stat().st_size for f in DIST.rglob("*") if f.is_file())
     print(f"\nпакет: {DIST}")
     print(f"файлов: {sum(1 for f in DIST.rglob('*') if f.is_file())}, вес: {total // 1024} КБ")
@@ -75,6 +84,26 @@ def main() -> int:
     print("\nНЕ копировалось (и не должно): src/, leads/, config.php, *.md")
     print("После заливки: залить config.php отдельно; папке leads/ дать права на запись;")
     print("проверить, что /src/ и /config.php отвечают 403.")
+
+    # --zip: один архив для загрузки через файловый менеджер панели хостинга
+    # (виртуальный хостинг Timeweb: нет SSH, заливать 25 файлов по одному неудобно).
+    # Внутрь кладём и config.php: если своего нет — берём образец, чтобы форма
+    # сразу отвечала, а не «приём заявок не настроен».
+    if "--zip" in sys.argv:
+        import zipfile
+
+        cfg = SITE / "config.php"
+        if not cfg.exists():
+            cfg = SITE / "config.example.php"
+        archive = SITE / "dist.zip"
+        if archive.exists():
+            archive.unlink()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for f in sorted(DIST.rglob("*")):
+                if f.is_file():
+                    z.write(f, f.relative_to(DIST).as_posix())
+            z.write(cfg, "config.php")
+        print(f"\nархив: {archive.name}, {archive.stat().st_size // 1024} КБ (внутри config.php)")
     return 0
 
 
