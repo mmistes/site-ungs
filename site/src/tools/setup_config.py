@@ -30,7 +30,7 @@ def main() -> None:
     print("Настройка приёма заявок. Enter — оставить значение по умолчанию.\n")
 
     to = ask("Куда присылать заявки (e-mail)", "ungs74@mail.ru")
-    sender = ask("Адрес отправителя", "no-reply@ungs74.ru")
+    sender = ask("Адрес отправителя", "noreply@ungs-ural.ru")
 
     print("\nTelegram-бот необязателен. Токен берётся у @BotFather: /newbot")
     print("Ввод не отображается на экране и не попадёт в историю команд.")

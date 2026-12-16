@@ -55,6 +55,10 @@ if (!is_file($configFile)) {
 }
 $config = require $configFile;
 
+/* Кому писать. В тестовом режиме — разработчику, иначе — заказчику. */
+$testMode = !empty($config['test_mode']) && !empty($config['test_to']);
+$to       = $testMode ? (string)$config['test_to'] : (string)($config['to'] ?? 'ungs74@mail.ru');
+
 $raw = file_get_contents('php://input', false, null, 0, MAX_BODY_BYTES);
 if ($raw === false || $raw === '') {
     fail('Пустой запрос');
@@ -137,10 +141,12 @@ if (!$consent) {
 
 /* ---- сохранение заявки ---- */
 $lead = [
+    'test'    => $testMode,
     'id'      => bin2hex(random_bytes(6)),
     'created' => date('c'),
     'ip'      => $ip,
     'page'    => str_field($data, 'page', 200),
+    'mail_to' => $to,
     'name'    => $name,
     'email'   => $email,
     'phone'   => $phone,
@@ -194,15 +200,17 @@ if ($message !== '') { $lines[] = ''; $lines[] = 'Сообщение:'; $lines[]
 if ($lead['page'] !== '') { $lines[] = ''; $lines[] = 'Страница: ' . $lead['page']; }
 
 $body = implode("\n", $lines);
-$subject = '=?UTF-8?B?' . base64_encode('Заявка с сайта — ' . ($product !== '' ? $product : $name)) . '?=';
+$subject = '=?UTF-8?B?' . base64_encode(
+    ($testMode ? 'ТЕСТ · ' : '') . 'Заявка с сайта — ' . ($product !== '' ? $product : $name)
+) . '?=';
 $headers = implode("\r\n", [
-    'From: ' . ($config['from'] ?? 'no-reply@ungs74.ru'),
+    'From: ' . ($config['from'] ?? 'noreply@ungs-ural.ru'),
     'Reply-To: ' . $email,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: 8bit',
 ]);
-$mailOk = @mail((string)($config['to'] ?? 'ungs74@mail.ru'), $subject, $body, $headers);
+$mailOk = @mail($to, $subject, $body, $headers);
 
 /* ---- дубль в Telegram (необязательный) ---- */
 $tgOk = false;
