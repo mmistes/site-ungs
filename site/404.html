@@ -1,4 +1,4 @@
-<!-- УНГС site · v3.29 · 2026-12-15 · 12 страниц типоразмеров серии П, корзина закрыта от индексации -->
+<!-- УНГС site · v3.30 · 2026-12-18 · заявка вместо заказа, знак УНГС как в favicon, YML-фид для Яндекс.Бизнеса -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -39,9 +39,9 @@
 </script>
 <link rel="icon" id="favicon-ico" href="assets/icons/gold.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/fonts.css?v=v3.29">
-<link rel="stylesheet" href="assets/site.css?v=v3.29">
-<link rel="preload" href="assets/site.js?v=v3.29" as="script">
+<link rel="stylesheet" href="assets/fonts.css?v=v3.30">
+<link rel="stylesheet" href="assets/site.css?v=v3.30">
+<link rel="preload" href="assets/site.js?v=v3.30" as="script">
 <script>
 window.UNG_METRIKA=115027702;
 (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -58,7 +58,7 @@ ym(115027702, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true,
 <header class="hdr">
   <div class="wrap hdr__in">
     <a class="logo" href="index.html">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
+      <span class="logo__mk" aria-hidden="true"></span>
       <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
     </a>
     <nav class="nav">
@@ -70,10 +70,10 @@ ym(115027702, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true,
       <a href="contacts.html">Контакты</a>
     </nav>
     <div class="hdr__act">
-      <a class="hdr__cart" href="cart.html" data-cart-link aria-label="В заказе 0 шт. Перейти к оформлению"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2A2 2 0 0 0 9.3 16h7.9a2 2 0 0 0 2-1.6L21 7H6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="hdr__cart-n" data-cart-count hidden>0</span></a>
+      <a class="hdr__cart" href="order.html" data-cart-link aria-label="Заявка пуста"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="5" y="4.6" width="14" height="16.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 4.6V3.5c0-.5.4-.9 1-.9h4c.6 0 1 .4 1 .9v1.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 10.2h6.8M8.6 13.6h6.8M8.6 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="hdr__cart-n" data-cart-count hidden>0</span></a>
       <a class="hdr__tel" href="tel:+79048195171">+7 904 819-51-71</a>
       <a class="hdr__call" href="tel:+79048195171" aria-label="Позвонить: +7 904 819-51-71"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.7 10.9c1.4 2.7 3.7 5 6.4 6.4l2.1-2.1c.3-.3.7-.4 1.1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.5 21 3 13.5 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1.1l-2.1 2.2Z" fill="currentColor"/></svg></a>
-      <a class="btn btn--amber btn--sm" href="order.html" data-order-cta>Заказ</a>
+      <a class="btn btn--amber btn--sm" href="order.html" data-order-cta>Заявка</a>
       <button class="burger" id="burger" aria-label="Меню"><span></span></button>
       <button class="theme-btn" type="button" data-theme-toggle aria-label="Сменить тему" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
     </div>
@@ -84,7 +84,7 @@ ym(115027702, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true,
     <a href="prokladki-pf.html">Прокладки Пф и К</a>
     <a href="prokladki-bx.html">Прокладки БХ</a>
     <a href="custom.html">По чертежам заказчика</a>
-    <a href="order.html" data-order-cta>Заказ и расчёт</a>
+    <a href="order.html" data-order-cta>Заявка и расчёт</a>
     <a href="contacts.html">Контакты</a>
     <button class="theme-btn" type="button" data-theme-toggle aria-label="Сменить тему" aria-pressed="false">
       <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-theme-label>Ночная тема</span>
@@ -150,14 +150,14 @@ ym(115027702, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true,
   <div class="wrap ftr__top">
     <div>
       <div class="logo" style="color:var(--shell-tx)">
-        <svg viewBox="0 0 72 72" style="width:38px;height:38px"><rect x="1.5" y="1.5" width="69" height="69" rx="12" fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="2.5"/><text x="36" y="46" text-anchor="middle" font-family="'PT Sans',Arial" font-weight="700" font-size="25" fill="var(--mark-tx)">УНГС</text></svg>
+        <span class="logo__mk" aria-hidden="true"></span>
         <span><b>Уралнефтегазсервис</b><i>прокладки по ГОСТ 28919-91</i></span>
       </div>
       <div style="margin-top:12px;line-height:1.7">ООО «Уралнефтегазсервис» (УНГС)<br>ИНН 7449106887 · КПП 744901001 · ОГРН 1127449000161<br>454046, Челябинск, ул. Барбюса, 269, 1а<br>454010, Челябинск, ул. Пограничная, 4</div>
     </div>
     <div class="ftr__cols">
-      <div><h4>Разделы</h4><a href="price.html">Прайс-лист</a><a href="custom.html">По чертежам</a><a href="order.html">Заказ</a><a href="contacts.html">Контакты</a><a href="privacy.html">Политика конфиденциальности</a></div>
-      <div><h4>Продукция</h4><a href="prokladki-p.html">П23–П74</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ152–БХ168</a></div>
+      <div><h4>Разделы</h4><a href="price.html">Прайс-лист</a><a href="custom.html">По чертежам</a><a href="order.html">Заявка</a><a href="contacts.html">Контакты</a><a href="privacy.html">Политика конфиденциальности</a></div>
+      <div><h4>Продукция</h4><a href="prokladki-p.html">П23–П74</a><a href="prokladki-pf.html">Пф и К</a><a href="prokladki-bx.html">БХ152–БХ168</a><a href="prokladki-flancevye.html">Для фланцевых соединений</a></div>
       <div><h4>Связь</h4><a href="tel:+79048195171">+7 904 819-51-71</a><span class="mail-row"><a href="mailto:ungs74@mail.ru">ungs74@mail.ru</a><button type="button" class="copy-mail" data-copy-mail="ungs74@mail.ru" aria-label="Скопировать адрес почты" title="Скопировать адрес"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 6.5V5.5A1.5 1.5 0 0 0 13.5 4H5.5A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15h1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></span><span>ежедневно до 18:00</span></div>
     </div>
   </div>
@@ -169,11 +169,11 @@ ym(115027702, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true,
 
 <div id="toast"></div>
 <div id="undo" class="undo" role="status" aria-live="polite" hidden>
-  <span class="undo__tx">Заказ очищен</span>
+  <span class="undo__tx">Заявка очищена</span>
   <button type="button" class="undo__btn" data-undo>Вернуть</button>
   <button type="button" class="undo__x" data-undo-close aria-label="Закрыть уведомление">✕</button>
 </div>
-<script src="assets/site.js?v=v3.29"></script>
+<script src="assets/site.js?v=v3.30"></script>
 
 </body>
 </html>
