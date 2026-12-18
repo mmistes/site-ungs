@@ -158,7 +158,7 @@ def build_page(code: str, rows: list[dict], order: list[str], index: int, row_ma
       <h1>Прокладка {code} — размеры и цена</h1>
       <p class="lead">{lead}</p>
       <div class="pagehead__cta">
-        <a class="btn btn--amber" href="order.html?size={code}">Заказать {code}</a>
+        <a class="btn btn--amber" href="order.html?size={code}">Оставить заявку</a>
         <a class="btn btn--line" href="prokladki-p.html">Все размеры серии П</a>
       </div>
     </div>
