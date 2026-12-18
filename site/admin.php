@@ -13,8 +13,14 @@
  *   · data/admins.php, data/login-codes.php, data/audit.log, data/backups/ закрыты
  *     и в .htaccess, и префиксом `<?php exit;` (если .htaccess когда-нибудь отключат).
  *
- * Если почта не работает: удалить на сервере data/admins.php через файловый менеджер —
- * админка попросит первичную настройку заново (это и есть аварийный вход).
+ * Аварийный вход: удалить на сервере data/admins.php и добавить в config.php строку
+ * 'admin_setup_key' => 'любой ключ от 16 символов', затем открыть admin.php?setup=ключ.
+ * Без ключа первичная настройка закрыта (403) — иначе первый, кто откроет адрес,
+ * заберёт себе цены и остатки.
+ *
+ * Кто заводит учётки: только владелец — логин из config.php ('admin_owner').
+ * Если настройка не задана, владельцем считается самая первая учётка.
+ * Остальные администраторы работают с ценами и остатками, но новых доступов не выдают.
  *
  * Что важно знать про файл stock.json:
  *   ключ строки — «обозначение|исполнение» (П35|u2, П35|k1);
@@ -554,6 +560,31 @@ function setup_allowed(): bool
     return $given !== '' && hash_equals($key, $given);
 }
 
+/* Кто владелец админки. Задаётся в config.php: 'admin_owner' => 'логин'.
+   Если не задан — владельцем считается самая первая учётка (кто создал админку).
+   Создавать новых пользователей может только владелец: иначе любой добавленный
+   администратор заводит себе ещё учёток и «расползается» доступ к ценам. */
+function owner_login(): string
+{
+    $cfgFile = __DIR__ . '/config.php';
+    if (is_file($cfgFile)) {
+        $cfg = require $cfgFile;
+        $owner = is_array($cfg) ? trim((string)($cfg['admin_owner'] ?? '')) : '';
+        if ($owner !== '') {
+            return $owner;
+        }
+    }
+    $users = admins_load();
+    usort($users, static fn($a, $b) => strcmp((string)($a['added'] ?? ''), (string)($b['added'] ?? '')));
+    return (string)($users[0]['login'] ?? '');
+}
+
+function is_owner(?string $user): bool
+{
+    $owner = owner_login();
+    return $user !== null && $owner !== '' && mb_strtolower($user) === mb_strtolower($owner);
+}
+
 /* ─────────────────────────────── POST-действия ────────────────────────── */
 
 $user = current_user();
@@ -925,8 +956,14 @@ IP: {$ip}
         redirect();
     }
 
-    /* 7. добавить пользователя */
+    /* 7. добавить пользователя — только владелец админки */
     if ($action === 'user_add') {
+        if (!is_owner($user)) {
+            audit($user ?? '-', 'user.create.denied', [['k' => trim((string)($_POST['login'] ?? '-')),
+                'note' => 'не владелец админки, владелец: ' . (owner_login() ?: 'не задан')]]);
+            flash('Создавать учётные записи может только владелец админки.');
+            redirect();
+        }
         $login = trim((string)($_POST['login'] ?? ''));
         $email = trim((string)($_POST['email'] ?? ''));
         if (!preg_match('~^[a-zA-Z0-9._-]{3,32}$~', $login)) {
@@ -1773,6 +1810,10 @@ uksort($rows, static function ($a, $b) {
                 ? ' (вход по паролю)'
                 : (empty($u['secret']) ? ' (приложение не подключено)' : '')), $users))) ?>
     </p>
+<?php if (!is_owner($user)): ?>
+    <p class="hint" style="margin-bottom:0">Учётные записи создаёт владелец админки.
+      Если нужен новый доступ — напишите ему.</p>
+<?php else: ?>
     <p class="hint">Новый пользователь по умолчанию при первом входе подключит
       приложение-аутентификатор (QR-код покажет админка).
       Галочка ниже — для тех, кому нужен вход только по паролю: так заводится директор.</p>
@@ -1801,6 +1842,7 @@ uksort($rows, static function ($a, $b) {
         <button class="btn" type="submit">Добавить пользователя</button>
       </div>
     </form>
+<?php endif; ?>
   </div>
 
   <h2>Журнал</h2>

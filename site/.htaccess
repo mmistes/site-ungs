@@ -67,6 +67,14 @@
   RewriteRule ^data/backups/ - [F,L]
   RewriteRule ^leads/ - [F,L]
   RewriteRule ^config(-example)?\.php$ - [F,L]
+
+  # YML-фид для Яндекс.Бизнеса: постоянный адрес /feed-ungs.yml отдаёт feed.php.
+  # Собирается на лету из data/stock.json — цены всегда как на сайте.
+  RewriteRule ^feed-ungs\.yml$ feed.php [L]
+
+  # Заявка теперь одна страница: /cart.html → /order.html (список + калькулятор).
+  # Query string сохраняется: order.html?size=П23 откроется как надо.
+  RewriteRule ^cart\.html$ /order.html [R=301,L]
 </IfModule>
 
 # Приватные файлы админки: учётки (хеши паролей), журнал, счётчик попыток входа.

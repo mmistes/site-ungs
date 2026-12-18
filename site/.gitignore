@@ -25,3 +25,6 @@ data/debug-*.log
 src/tools/audit_report.txt
 src/tools/browser_report.txt
 src/tools/shots/
+
+# Отчёт стража SEO (создаётся при запуске)
+src/tools/seo_guard_report.txt
