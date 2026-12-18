@@ -356,7 +356,7 @@ def main() -> None:
         with urllib.request.urlopen(BASE + "/sitemap.xml", timeout=20) as resp:
             sm = resp.read().decode("utf-8", errors="replace")
         paths = [re.sub(r"^https?://[^/]+", "", u) or "/" for u in re.findall(r"<loc>([^<]+)</loc>", sm)]
-        paths += ["/cart.html", "/404.html"]
+        paths += ["/404.html"]
         paths = list(dict.fromkeys(paths))
         w(f"страниц к обходу: {len(paths)}")
 
@@ -449,7 +449,7 @@ def main() -> None:
         if not added or not counter or counter["hidden"] or counter["text"] in ("", "0"):
             problems.append(f"кнопка «+» или счётчик корзины не сработали: {counter}")
 
-        page.go(BASE + "/cart.html", wait=1.0)
+        page.go(BASE + "/order.html", wait=1.0)
         cart = page.eval(
             "(() => { const box = document.getElementById('cartBox');"
             " const rows = box ? box.querySelectorAll('tr, .cart-row, li').length : 0;"
@@ -462,17 +462,22 @@ def main() -> None:
             problems.append("в корзине нет добавленной позиции")
         page.shot("cart-1280")
 
-        # калькулятор на странице заказа
+        # калькулятор и итоги заявки на одной странице (SITE-97)
         page.go(BASE + "/order.html", wait=1.0)
         page.type("#cSize", "П23")
         page.type("#cQty", "50")
         calc = page.eval(
-            "(() => ({goods: (document.getElementById('oGoods') || {}).textContent,"
-            " any: [...document.querySelectorAll('.out__row span')].map(s => s.textContent.trim()).slice(0, 6)}))()"
+            "(() => ({hint: (document.getElementById('cHint') || {}).textContent,"
+            " rows: [...document.querySelectorAll('#cartBox .out__row')].map(r => r.innerText.replace(/\s+/g,' ')),"
+            " total: (document.querySelector('#cartBox .out__total') || {}).textContent}))()"
         )
-        w(f"калькулятор заказа: сумма с НДС = {calc['goods']}, строки вывода: {calc['any']}")
-        if not calc["goods"] or calc["goods"].strip() in ("—", ""):
-            problems.append(f"калькулятор не посчитал сумму: {calc}")
+        w(f"калькулятор: подсказка «{calc['hint']}»")
+        w(f"итоги заявки: {calc['rows']}")
+        w(f"итого: {calc['total']}")
+        if not calc["hint"] or "₽" not in calc["hint"]:
+            problems.append(f"калькулятор не показал цену: {calc}")
+        if not calc["total"] or "₽" not in calc["total"]:
+            problems.append(f"итог заявки не посчитан: {calc}")
         page.shot("order-1280")
 
         # ---------------------------------------------------- 3. мобильное меню

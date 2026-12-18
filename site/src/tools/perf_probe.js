@@ -23,7 +23,7 @@ const OUT = process.argv[3];
 const CDP_PORT = 9223;
 
 const PAGES = ['index.html','price.html','prokladki-p.html','prokladki-pf.html',
-  'prokladki-bx.html','custom.html','order.html','cart.html','contacts.html','privacy.html'];
+  'prokladki-bx.html','custom.html','order.html','contacts.html','privacy.html'];
 
 const PROFILES = [
   { name: 'fast', net: null, cpu: 1 },

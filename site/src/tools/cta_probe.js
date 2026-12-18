@@ -67,7 +67,7 @@ class CDP {
   };
 
   const pages = ['index.html', 'price.html', 'order.html', 'prokladki-bx.html',
-    'prokladki-p.html', 'prokladki-pf.html', 'custom.html', 'contacts.html', 'cart.html'];
+    'prokladki-p.html', 'prokladki-pf.html', 'custom.html', 'contacts.html', 'order.html'];
 
   for (const page of pages) {
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/${page}` }, S);

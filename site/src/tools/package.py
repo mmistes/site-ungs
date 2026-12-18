@@ -23,7 +23,7 @@ SITE = Path(__file__).resolve().parents[2]
 DIST = SITE / "dist"
 
 INCLUDE_FILES = [
-    "admin.php", "apple-touch-icon.png", "favicon.ico",
+    "admin.php", "apple-touch-icon.png", "favicon.ico", "feed.php",
     "robots.txt", "send.php", "sitemap.xml", ".htaccess",
 ]
 # Все страницы берём по маске: пока список был ручным, новая страница могла

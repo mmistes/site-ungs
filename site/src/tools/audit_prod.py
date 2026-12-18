@@ -149,7 +149,7 @@ sitemap_xml = decode(code, hdrs, body) if code == 200 else ""
 sm_urls = re.findall(r"<loc>([^<]+)</loc>", sitemap_xml)
 w(f"sitemap.xml: код {code}, адресов {len(sm_urls)}")
 
-extra = ["/404.html", "/cart.html", "/prokladki-p.html", "/index.html"]
+extra = ["/404.html", "/prokladki-p.html", "/index.html"]
 pages = list(dict.fromkeys(sm_urls + [BASE + p for p in extra]))
 paths = [urllib.parse.urlparse(u).path for u in pages]
 
@@ -349,6 +349,18 @@ for p in probes:
     c, h, b, _, _ = fetch(BASE + p, follow=False)
     if p == "/send.php":
         verdict = "норма (405 для GET)" if c == 405 else f"ПРОВЕРИТЬ: {c}"
+    elif p == "/admin.php":
+        # 200 у админки — это нормально, если показывается вход. Опасны два случая:
+        # открытая первичная настройка (её может пройти любой) и таблица без входа.
+        body_text = decode(c, h, b)
+        if c in (403, 404):
+            verdict = "закрыто"
+        elif "Первый запуск" in body_text:
+            verdict = "!!! ОТКРЫТА первичная настройка"
+        elif "Вход" in body_text or "Пароль" in body_text:
+            verdict = "норма (форма входа, noindex)"
+        else:
+            verdict = "!!! таблица без входа — проверить"
     elif p == "/data/stock.json":
         verdict = "норма, публичный прайс-файл" if c == 200 else f"{c} (закрыт)"
     elif c in (403, 404, 410, 451):
@@ -412,12 +424,64 @@ required = ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Opti
 for key in required:
     w(f"  {key:32} {'есть' if key in h else 'НЕТ'}")
 
+# ---------------------------------------------------------------- 11. фид
+head("11. YML-ФИД ДЛЯ ЯНДЕКС.БИЗНЕСА")
+feed_url = BASE + "/feed-ungs.yml"
+c, h, b, el, _ = fetch(feed_url)
+w(f"адрес {feed_url} → код {c}, тип {h.get('Content-Type')}, {len(b) / 1024:.1f} КБ")
+feed_offers = 0
+feed_ok = False
+if c == 200:
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.fromstring(decode(c, h, b))   # тело приходит в gzip
+        feed_ok = True
+        shop = root.find("./shop")
+        offers = shop.findall("./offers/offer") if shop is not None else []
+        cats = shop.findall("./categories/category") if shop is not None else []
+        feed_offers = len(offers)
+        w(f"  XML разобран: категорий {len(cats)}, предложений {len(offers)}")
+        bad_fields = []
+        for o in offers:
+            for f in ("name", "price", "currencyId", "categoryId", "url", "description"):
+                if not (o.findtext(f) or "").strip():
+                    bad_fields.append(f"{o.get('id')}: пустое {f}")
+            try:
+                if float(o.findtext("price") or 0) <= 0:
+                    bad_fields.append(f"{o.get('id')}: цена не больше нуля")
+            except ValueError:
+                bad_fields.append(f"{o.get('id')}: цена не число")
+        ids = [o.get("id") for o in offers]
+        if len(ids) != len(set(ids)):
+            bad_fields.append("повторы id")
+        w(f"  обязательные поля: {'ок' if not bad_fields else 'ОШИБКИ: ' + '; '.join(bad_fields[:5])}")
+        # сверка с опубликованным stock.json — цены и наличие
+        cc, hh, bb, _, _ = fetch(BASE + "/data/stock.json")
+        if cc == 200:
+            stock = json.loads(decode(cc, hh, bb)).get("items", {})
+            steel = {"У2": "u2", "К1": "k1", "К3": "k3"}
+            mismatch = 0
+            for o in offers:
+                oid = o.get("id") or ""
+                code, _, mark = oid.rpartition("-")
+                src = stock.get(f"{code}|{steel.get(mark, '')}")
+                if not src or int(float(src.get("price") or 0)) != int(float(o.findtext("price") or 0)):
+                    mismatch += 1
+            w(f"  сверка с stock.json: расхождений {mismatch}, позиций в файле {len(stock)}")
+            if len(stock) != feed_offers:
+                w(f"  ВНИМАНИЕ: в фиде {feed_offers} предложений, в stock.json {len(stock)}")
+    except ET.ParseError as exc:
+        w(f"  XML НЕ РАЗБИРАЕТСЯ: {exc}")
+else:
+    w("  ФИД НЕ ОТДАЁТСЯ")
+
 # ---------------------------------------------------------------- итог
 head("ИТОГ")
 ok_pages = sum(1 for d in page_data.values() if d["code"] == 200)
 w(f"Страниц проверено: {len(page_data)}, отдали 200: {ok_pages}")
 w(f"Битых ссылок: {len(bad_links)}")
 w(f"Страниц с ошибками JSON-LD: {sum(1 for d in page_data.values() if d['ld_errors'])}")
+w(f"YML-фид: {'ок' if feed_ok and feed_offers else 'ПРОБЛЕМА'} ({feed_offers} предложений)")
 w(f"Отчёт сохранён: {OUT}")
 
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")

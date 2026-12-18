@@ -43,8 +43,8 @@
   --cyan:#63BDD0;
   --dwg-note:#849298;   /* подписи на чертеже */
 
-  /* Знак УНГС — тот же в обеих темах: это марка, а не элемент оформления. */
-  --mark-bg:#12191E;--mark-line:#E8A33D;--mark-tx:#FFFFFF;
+  /* Старый знак (квадрат с рамкой) снят: в шапке и подвале теперь кольцо
+     из assets/icons/mark-gold.svg и mark-steel.svg, как в favicon и og-превью. */
 
   /* Старые имена оставлены как ссылки на новые токены: по ним работает разметка
      страниц (кольцо 404, секции). Новый код пишем на --tx-*, --sf-*, --ln-*. */
@@ -159,6 +159,11 @@ ul{margin:0;padding:0;list-style:none}
    обязан быть тёмным. --sf-3 в дневной теме светлый лист: белый текст на нём
    исчезал. Тёмно-серый --pn-ln работает в обеих темах, текст остаётся читаемым. */
 .btn--dark:hover{background:var(--pn-ln)}
+/* Отправка заявки: в ночной теме тёмная кнопка сливалась с тёмной карточкой,
+   поэтому там она янтарная, как остальные главные действия. Днём на светлом
+   листе тёмная кнопка читается хорошо — там оставляем её тёмной. */
+[data-theme="night"] .btn--send{background:var(--amber);color:var(--accent-tx);border-color:var(--amber)}
+[data-theme="night"] .btn--send:hover{background:var(--amber2);border-color:var(--amber2)}
 .btn--line{border-color:var(--ln-1);background:var(--sf);color:var(--tx-1)}
 .btn--line:hover{border-color:var(--tx-1)}
 /* Вторичная кнопка на обложке: раньше была прозрачной и читалась как выключенная —
@@ -180,7 +185,11 @@ ul{margin:0;padding:0;list-style:none}
 }
 .hdr__in{display:flex;align-items:center;justify-content:space-between;gap:18px;height:100%}
 .logo{display:flex;align-items:center;gap:10px;color:var(--shell-tx)}
-.logo svg{width:42px;height:42px;flex:0 0 42px}
+/* Знак УНГС — тот же, что в favicon и в превью для мессенджеров: кольцо с буквами,
+   без подложки. Ночью золотое с белыми буквами, днём стальное с чёрными. */
+.logo__mk{width:42px;height:42px;flex:0 0 42px;background:url(icons/mark-gold.svg) center/contain no-repeat}
+[data-theme="day"] .logo__mk{background-image:url(icons/mark-steel.svg)}
+.ftr .logo__mk{width:38px;height:38px;flex:0 0 38px}
 .logo b{display:block;font-size:15px;font-weight:700;letter-spacing:.01em}
 .logo i{display:block;font-style:normal;font-size:11px;color:var(--amber);font-family:var(--mono);letter-spacing:.06em}
 /* Меню: ширина пунктов не зависит от состояния — активный отличается цветом
@@ -212,7 +221,7 @@ ul{margin:0;padding:0;list-style:none}
 @media(min-width:1000px){.hdr__call{display:none}}
 /* ниже 560 px места в шапке хватает только на знак: текстовый логотип убираем,
    ссылка на главную остаётся (знак «УНГС» читается) */
-@media(max-width:560px){.logo span{display:none};.logo svg{width:38px;height:38px;flex:0 0 38px}}
+@media(max-width:560px){.logo span:not(.logo__mk){display:none}.logo__mk{width:38px;height:38px;flex:0 0 38px}}
 .burger{display:grid;place-items:center;width:40px;height:40px;background:none;border:1px solid var(--shell-line-3);color:var(--shell-tx);cursor:pointer}
 .burger span{display:block;width:16px;height:1.5px;background:var(--shell-tx);box-shadow:0 -5px 0 var(--shell-tx),0 5px 0 var(--shell-tx)}
 /* мобильное меню — выпадающая карточка под бургером (SITE-39): не во всю ширину,
