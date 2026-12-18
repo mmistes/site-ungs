@@ -22,7 +22,7 @@
 | `site/src/pages/` | тексты страниц |
 | `site/src/templates/` | общая обвязка: `base`, `header`, `footer` |
 | `site/src/data/site.json` | контакты, реквизиты, версия сайта |
-| `site/src/tools/` | вспомогательные скрипты: иконки, шрифты, проверки (`audit_prod.py`, `browser_probe.py`) |
+| `site/src/tools/` | вспомогательные скрипты: иконки, шрифты, проверки и выкладка (`audit_prod.py`, `browser_probe.py`, `seo_guard.py`, `wordstat.py`, `metrika.py`, `ftp_deploy.py`) |
 | `site/assets/` | стили, скрипты, шрифты, картинки |
 | `site/*.html` | собранные страницы, правятся только генератором |
 
@@ -33,6 +33,9 @@
 | Файл | Отвечает на вопрос |
 |---|---|
 | `docs/AUDIT-2026-12-16.md` | Что показал супертест боевого сайта |
+| `docs/yandex-business/` | Прайс-лист для карточки в Яндекс.Бизнесе |
+| `docs/SEMANTICS.md` | Что ищут заказчики: частотность, карта «запрос → страница» |
+| `docs/ADS-MINUSWORDS.md` | Минус-слова, чтобы не собирать бытовой трафик |
 | `docs/STATE.md` | Где мы сейчас |
 | `docs/ROADMAP.md` | Куда движемся и зачем |
 | `docs/BACKLOG.md` | Что делать и в каком порядке |
